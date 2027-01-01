@@ -2,511 +2,2052 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BMAR 6th Batch — Contact Directory</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>BMAR 6th Batch Directory</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4c81'/%3E%3Cpath d='M32 14v32M24 22h16M18 36c0 8 6.3 14 14 14s14-6 14-14M18 36l-4 3m32-3l4 3' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='15' r='3' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg:#0b1220; --surface:#131c31; --card:#17223a; --line:#29395b;
-      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --accent-dark:#082f49;
-      --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-soft: #eef2f6;
+      --line: #e2e8f0;
+      --text: #0f2035;
+      --muted: #5b6d84;
+      --accent: #0f4c81;
+      --accent-hover: #0b3a63;
+      --accent-soft: #e8f1fa;
+      --accent-text: #ffffff;
+      --em: #b91c1c;
+      --em-soft: #fef2f2;
+      --em-line: #fecaca;
+      --wa: #15803d;
+      --wa-soft: #ecfdf3;
+      --star: #d97706;
+      --shadow: 0 1px 2px rgba(15, 32, 53, 0.04), 0 4px 14px rgba(15, 32, 53, 0.05);
+      --shadow-lg: 0 20px 50px rgba(15, 32, 53, 0.18);
+      --radius: 16px;
+      --shimmer-a: #e9eef4;
+      --shimmer-b: #f6f8fb;
     }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1160px; margin:0 auto; padding:16px; }
-    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:16px; }
-    h1 { margin:0; font-size:1.4rem; letter-spacing:.2px; }
-    .sub { color:var(--muted); font-size:0.84rem; }
-    .bar, .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    input, select, textarea, button {
-      font:inherit; border-radius:9px; border:1px solid var(--line);
-      padding:8px 12px; background:var(--surface); color:var(--text);
+
+    [data-theme="dark"] {
+      --bg: #0c1320;
+      --surface: #131c2e;
+      --surface-soft: #1b273e;
+      --line: #26344d;
+      --text: #f1f5f9;
+      --muted: #93a4bc;
+      --accent: #56a8f5;
+      --accent-hover: #7cc0ff;
+      --accent-soft: rgba(86, 168, 245, 0.15);
+      --accent-text: #081829;
+      --em: #f87171;
+      --em-soft: rgba(248, 113, 113, 0.13);
+      --em-line: rgba(248, 113, 113, 0.35);
+      --wa: #4ade80;
+      --wa-soft: rgba(74, 222, 128, 0.12);
+      --star: #fbbf24;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --shimmer-a: #1a263b;
+      --shimmer-b: #24334d;
     }
-    input:focus, select:focus, textarea:focus { outline:2px solid rgba(56,189,248,.45); }
-    button { cursor:pointer; font-weight:600; font-size:0.88rem; }
-    button:hover { border-color:var(--accent); }
-    button.primary { background:var(--accent); color:var(--accent-dark); border-color:transparent; }
-    button.danger { background:var(--danger); color:#fff; border-color:transparent; }
-    button.small { padding:5px 9px; font-size:0.8rem; }
-    .badge { font-size:0.75rem; padding:4px 9px; border-radius:999px; background:#052e16; color:#86efac; border:1px solid #166534; }
-    .badge-em { background:#450a0a; color:#fca5a5; border-color:#991b1b; }
-    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-    .chip { background:var(--surface); border:1px solid var(--line); color:var(--muted); padding:5px 11px; border-radius:999px; font-size:0.82rem; cursor:pointer; }
-    .chip.active { background:var(--accent); color:var(--accent-dark); border-color:transparent; font-weight:700; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; margin-top:14px; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #0f4c81;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.25);
+    }
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-text);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger {
+      background: var(--em);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-danger:hover { filter: brightness(0.93); }
+    .btn-soft-danger {
+      background: var(--em-soft);
+      border-color: var(--em-line);
+      color: var(--em);
+    }
+    .btn-icon { width: 38px; padding: 0; }
+    .btn-sm { height: 34px; padding: 0 11px; font-size: 0.82rem; border-radius: 9px; }
+
+    /* Popover Menu */
+    .menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 60;
+    }
+    .menu-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 7px 10px 4px;
+    }
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .menu-item:hover { background: var(--surface-soft); }
+    .menu-item.danger { color: var(--em); }
+    .menu-sep { height: 1px; background: var(--line); margin: 5px 4px; }
+
+    /* Main Container */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Search & Filter */
+    .search-row {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      display: flex;
+    }
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 42px 0 42px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 1rem;
+      box-shadow: var(--shadow);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.14s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip:hover { color: var(--text); background: var(--surface-soft); }
+    .chip.active {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-text);
+    }
+    .chip.em-chip.active {
+      background: var(--em);
+      color: #fff;
+    }
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .count-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .seg-btn {
+      width: 32px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .slow-note {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    /* Contact Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
     .card {
-      background:var(--card); border:1px solid var(--line); border-radius:14px;
-      padding:14px; display:flex; flex-direction:column; gap:8px; position:relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
+      position: relative;
     }
-    .card.emergency { border-color:#7f1d1d; }
-    .card-top { display:flex; gap:12px; align-items:center; }
+    .card:hover {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(15, 32, 53, 0.08);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 28px;
+    }
     .avatar {
-      width:58px; height:58px; border-radius:12px; object-fit:cover; flex-shrink:0;
-      background:#0c4a6e; color:#bae6fd; display:grid; place-items:center;
-      font-weight:800; font-size:1.1rem; border:1px solid var(--line);
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+      user-select: none;
     }
-    .card h3 { margin:0; font-size:1.03rem; }
-    .pill { display:inline-block; font-size:0.72rem; padding:2px 8px; border-radius:999px; background:#0c4a6e; color:#bae6fd; margin-right:4px; }
-    .meta { font-size:0.84rem; color:#cbd5e1; line-height:1.45; }
-    .meta div { display:flex; gap:6px; align-items:center; word-break:break-word; }
-    a { color:var(--accent); text-decoration:none; }
-    .quick-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-    .quick-links a, .quick-links button {
-      font-size:0.78rem; padding:5px 9px; border-radius:8px; border:1px solid var(--line);
-      background:var(--surface); color:var(--text); font-weight:600;
+    .avatar-lg {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      font-size: 1.55rem;
     }
-    .star-btn { position:absolute; top:10px; right:10px; background:transparent; border:none; font-size:1.1rem; padding:2px 6px; }
-    table { width:100%; border-collapse:collapse; margin-top:14px; background:var(--card); border-radius:12px; overflow:hidden; }
-    th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:0.88rem; }
-    .hidden { display:none !important; }
-    dialog { border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); max-width:520px; width:94%; max-height:92vh; overflow:auto; }
-    dialog::backdrop { background:rgba(0,0,0,.7); }
-    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .form-grid .full { grid-column:1 / -1; }
-    .photo-box { display:flex; gap:12px; align-items:center; background:var(--surface); padding:10px; border-radius:10px; border:1px dashed var(--line); }
-    .preview-box { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:0.84rem; max-height:180px; overflow:auto; }
-    .log-row { border-bottom:1px solid var(--line); padding:7px 0; font-size:0.84rem; }
-    @media (max-width:680px) { .desktop-only { display:none; } .form-grid { grid-template-columns:1fr; } }
+    .avatar-sm {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+    .tone-0 { background: #dbeafe; color: #1e3a8a; }
+    .tone-1 { background: #ccfbf1; color: #115e59; }
+    .tone-2 { background: #fef3c7; color: #92400e; }
+    .tone-3 { background: #e0e7ff; color: #3730a3; }
+    .tone-4 { background: #dcfce7; color: #166534; }
+    .tone-5 { background: #ffe4e6; color: #9f1239; }
+    [data-theme="dark"] .tone-0 { background: #1e3a5f; color: #93c5fd; }
+    [data-theme="dark"] .tone-1 { background: #134e4a; color: #5eead4; }
+    [data-theme="dark"] .tone-2 { background: #5c3a0e; color: #fcd34d; }
+    [data-theme="dark"] .tone-3 { background: #312e81; color: #c7d2fe; }
+    [data-theme="dark"] .tone-4 { background: #14532d; color: #86efac; }
+    [data-theme="dark"] .tone-5 { background: #5f1830; color: #fda4af; }
+
+    .card-info { min-width: 0; flex: 1; }
+    .card-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-role {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .em-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--em);
+      flex-shrink: 0;
+    }
+    .em-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--em-soft);
+      color: var(--em);
+      border: 1px solid var(--em-line);
+    }
+    .wing-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .card-subline {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .star-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .star-btn:hover { background: var(--surface-soft); }
+    .star-btn.saved { color: var(--star); }
+
+    .card-actions {
+      display: flex;
+      gap: 7px;
+      padding-top: 2px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+    .act {
+      flex: 1;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.12s;
+    }
+    .act:hover { filter: brightness(0.95); }
+    .act-call { background: var(--accent-soft); color: var(--accent); }
+    .act-wa { background: var(--wa-soft); color: var(--wa); }
+
+    /* Table View */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    tbody tr { cursor: pointer; transition: background 0.12s; }
+    tbody tr:hover { background: var(--surface-soft); }
+    tbody tr:last-child td { border-bottom: none; }
+    .td-person { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+    /* Skeleton & States */
+    .skel {
+      background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.25s infinite linear;
+      border-radius: 8px;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .skel-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      max-width: 440px;
+      margin: 24px auto;
+    }
+    .state-box h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .state-box p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+
+    /* Dialogs / Sheets */
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      width: min(500px, calc(100vw - 24px));
+      max-height: 90vh;
+      padding: 0;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    dialog::backdrop {
+      background: rgba(8, 16, 28, 0.55);
+      backdrop-filter: blur(3px);
+    }
+    dialog[open] { animation: pop 0.16s ease-out; }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dlg-head h3 { margin: 0; font-size: 1.05rem; }
+    .dlg-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      max-height: calc(90vh - 130px);
+    }
+    .dlg-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    /* Detail Sheet */
+    .detail-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .detail-hero h2 { margin: 2px 0 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+    .detail-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .detail-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .d-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .d-row:last-child { border-bottom: none; }
+    .d-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+    .d-val { font-size: 0.94rem; word-break: break-word; }
+
+    /* Forms */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .photo-picker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .form-err {
+      background: var(--em-soft);
+      color: var(--em);
+      border: 1px solid var(--em-line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .preview-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+    .log-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-time { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #102136;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    [data-theme="dark"] .toast { background: #f1f5f9; color: #0c1320; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .brand-sub { display: none; }
+      .seg-toggle { display: none; }
+      .hide-xs { display: none; }
+      .form-2 { grid-template-columns: 1fr; gap: 0; }
+      dialog {
+        width: 100vw;
+        max-width: 100vw;
+        margin: auto 0 0 0;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+      }
+      .dlg-body { max-height: 76vh; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .topbar, .search-row, .toolbar, .card-actions, .star-btn, .toast, dialog { display: none !important; }
+      body { background: #fff; color: #000; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>BMAR 6th Batch Directory</h1>
-        <div class="sub">Mobile & desktop contact hub • <span id="syncInfo">Connecting...</span></div>
-      </div>
-      <div class="actions">
-        <span id="statusBadge" class="badge">Live DB</span>
-        <button id="viewToggle" class="desktop-only">Table View</button>
-        <button id="exportCsvBtn">CSV</button>
-        <button id="exportJsonBtn">JSON</button>
-        <button id="auditBtn" class="hidden">Audit Log</button>
-        <button id="importBtn" class="hidden">Import</button>
-        <button id="addBtn" class="primary hidden">+ Add Contact</button>
-        <button id="loginBtn" class="primary">Admin Login</button>
-        <button id="logoutBtn" class="hidden">Logout</button>
-      </div>
-    </header>
 
-    <div class="bar">
-      <input id="searchInput" type="search" placeholder="Search name, cadet no, ship/agency, city, phone..." style="flex:1;min-width:220px;" />
-      <select id="wingFilter"><option value="">All Wings</option></select>
-      <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;cursor:pointer;">
-        <input type="checkbox" id="favOnly" /> Pinned Only
-      </label>
-      <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;cursor:pointer;">
-        <input type="checkbox" id="emOnly" /> Emergency
-      </label>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.2"/><line x1="12" y1="7.2" x2="12" y2="21"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/><path d="M5 14a7 7 0 0 0 14 0"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title">BMAR 6th Batch</div>
+          <div class="brand-sub">Bangladesh Marine Academy, Rangpur</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-icon" id="themeBtn" aria-label="Switch theme" title="Switch theme"></button>
+        <button class="btn btn-primary hidden" id="addBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add</span>
+        </button>
+        <button class="btn" id="adminBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span class="hide-xs">Admin</span>
+        </button>
+        <button class="btn btn-icon" id="menuBtn" aria-label="More options" title="More options">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+        </button>
+
+        <div class="menu hidden" id="dropdownMenu" role="menu">
+          <div id="adminMenuGroup" class="hidden">
+            <div class="menu-label">Manage</div>
+            <button class="menu-item" data-menu="import">Import contacts</button>
+            <button class="menu-item" data-menu="audit">Recent changes</button>
+            <div class="menu-sep"></div>
+          </div>
+          <div class="menu-label">Save &amp; Print</div>
+          <button class="menu-item" data-menu="export-csv">Spreadsheet (.csv)</button>
+          <button class="menu-item" data-menu="export-vcf">Phone contacts (.vcf)</button>
+          <button class="menu-item" data-menu="export-json">Full backup (.json)</button>
+          <button class="menu-item" data-menu="print">Print directory</button>
+          <div id="logoutGroup" class="hidden">
+            <div class="menu-sep"></div>
+            <button class="menu-item danger" data-menu="logout">Sign out</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <div id="wingChips" class="chips"></div>
+  </header>
 
-    <div id="cardsView" class="grid"></div>
-    <div id="tableWrap" class="hidden desktop-only">
+  <main class="container">
+    <!-- Search -->
+    <div class="search-row">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+      </span>
+      <input class="search-input" id="searchInput" type="search" placeholder="Search name, wing, ID, ship, or phone..." autocomplete="off" />
+      <button class="search-clear hidden" id="clearSearchBtn" type="button" aria-label="Clear search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Filters & View Switch -->
+    <div class="toolbar">
+      <div class="chips" id="filterStrip" aria-label="Filter contacts"></div>
+      <div class="toolbar-right">
+        <span class="count-label" id="contactCount"></span>
+        <div class="seg-toggle" role="group" aria-label="Layout">
+          <button class="seg-btn active" id="cardViewBtn" title="Cards" aria-label="Card view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+          </button>
+          <button class="seg-btn" id="listViewBtn" title="List" aria-label="List view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="slow-note hidden" id="slowNote">Just a moment, loading contacts…</p>
+
+    <!-- Cards / Skeletons / List / States -->
+    <div id="cardsGrid" class="grid"></div>
+    <div id="tableWrap" class="table-wrap hidden">
       <table>
         <thead>
-          <tr><th>Name</th><th>Wing / Rank</th><th>Cadet No.</th><th>Ship / Company</th><th>Phone</th><th>Actions</th></tr>
+          <tr>
+            <th>Name</th>
+            <th>Wing</th>
+            <th>ID</th>
+            <th>Organization / City</th>
+            <th>Phone</th>
+          </tr>
         </thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
-  </div>
+    <div id="stateBox" class="state-box hidden"></div>
+  </main>
 
-  <!-- Admin Login -->
+  <!-- Contact Detail Sheet -->
+  <dialog id="detailDialog">
+    <div class="dlg-head">
+      <h3 style="font-size:0.95rem;color:var(--muted);font-weight:600;">Contact</h3>
+      <button class="btn btn-icon btn-sm" data-close="detailDialog" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dlg-body" id="detailBody"></div>
+    <div class="dlg-foot hidden" id="detailAdminFoot">
+      <button class="btn btn-soft-danger" id="detailDeleteBtn">Delete</button>
+      <button class="btn btn-primary" id="detailEditBtn">Edit contact</button>
+    </div>
+  </dialog>
+
+  <!-- Admin Sign In -->
   <dialog id="loginDialog">
-    <form id="loginForm" class="form-grid">
-      <h3 class="full" style="margin:0;">Admin Login</h3>
-      <input class="full" name="username" placeholder="Username" required />
-      <input class="full" name="password" type="password" placeholder="Password" required />
-      <div class="actions full">
-        <button type="submit" class="primary">Sign In</button>
-        <button type="button" onclick="loginDialog.close()">Cancel</button>
+    <form id="loginForm">
+      <div class="dlg-head">
+        <h3>Admin sign in</h3>
+        <button class="btn btn-icon btn-sm" type="button" data-close="loginDialog" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="dlg-body">
+        <div id="loginError" class="form-err hidden"></div>
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input class="input" id="loginUser" name="username" autocomplete="username" required />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="loginPass">Password</label>
+          <div style="position:relative;">
+            <input class="input" id="loginPass" name="password" type="password" autocomplete="current-password" required style="padding-right:46px;" />
+            <button type="button" id="togglePassBtn" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);padding:6px;cursor:pointer;">Show</button>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" type="button" data-close="loginDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="loginSubmitBtn">Sign in</button>
       </div>
     </form>
   </dialog>
 
   <!-- Add / Edit Contact -->
   <dialog id="contactDialog">
-    <form id="contactForm" class="form-grid">
-      <h3 id="contactDialogTitle" class="full" style="margin:0;">Add Contact</h3>
-      <input type="hidden" name="id" />
+    <form id="contactForm">
+      <div class="dlg-head">
+        <h3 id="contactDialogTitle">Add contact</h3>
+        <button class="btn btn-icon btn-sm" type="button" data-close="contactDialog" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="dlg-body">
+        <div id="contactError" class="form-err hidden"></div>
+        <input type="hidden" name="id" />
 
-      <!-- Optional Photo Card -->
-      <div class="photo-box full">
-        <img id="photoPreview" class="avatar hidden" alt="Preview" />
-        <div id="photoPlaceholder" class="avatar">PH</div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
-          <input type="file" id="photoFile" accept="image/*" style="padding:5px;font-size:0.8rem;" />
-          <div style="display:flex;gap:6px;">
-            <input type="url" id="photoUrl" placeholder="Or paste optional photo URL" style="flex:1;font-size:0.8rem;padding:6px 9px;" />
-            <button type="button" class="small" id="clearPhotoBtn">Clear</button>
+        <!-- Optional Photo Card -->
+        <div class="photo-picker">
+          <img id="photoPreview" class="avatar hidden" alt="Contact photo" />
+          <div id="photoPlaceholder" class="avatar tone-0">?</div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <input type="file" id="photoFile" accept="image/*" class="hidden" />
+              <button type="button" class="btn btn-sm" id="pickPhotoBtn">Add photo</button>
+              <button type="button" class="btn btn-sm" id="urlToggleBtn">Use link</button>
+              <button type="button" class="btn btn-sm hidden" id="removePhotoBtn">Remove</button>
+            </div>
+            <div id="urlRow" class="hidden">
+              <input type="url" class="input" id="photoUrlInput" placeholder="https://example.com/photo.jpg" style="padding:7px 10px;font-size:0.88rem;" />
+            </div>
+            <span style="font-size:0.76rem;color:var(--muted);">Optional photo for this card.</span>
           </div>
         </div>
+
+        <div class="field">
+          <label for="fName">Full name *</label>
+          <input class="input" id="fName" name="name" required />
+        </div>
+        <div class="form-2">
+          <div class="field">
+            <label for="fWing">Wing</label>
+            <input class="input" id="fWing" name="wing" list="wingList" placeholder="Deck, Engine..." />
+            <datalist id="wingList">
+              <option value="Deck"></option>
+              <option value="Engine"></option>
+              <option value="Faculty"></option>
+              <option value="Admin"></option>
+              <option value="Medical"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="fRank">Rank or role</label>
+            <input class="input" id="fRank" name="rank" placeholder="Senior Cadet" />
+          </div>
+        </div>
+        <div class="form-2">
+          <div class="field">
+            <label for="fPhone">Phone</label>
+            <input class="input" id="fPhone" name="phone" type="tel" placeholder="+880..." />
+          </div>
+          <div class="field">
+            <label for="fWa">WhatsApp</label>
+            <input class="input" id="fWa" name="whatsapp" type="tel" placeholder="Same as phone if blank" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fEmail">Email</label>
+          <input class="input" id="fEmail" name="email" type="email" placeholder="name@example.com" />
+        </div>
+        <div class="form-2">
+          <div class="field">
+            <label for="fCadetNo">Cadet / ID number</label>
+            <input class="input" id="fCadetNo" name="cadetNo" placeholder="BMAR-06-..." />
+          </div>
+          <div class="field">
+            <label for="fCity">Port / City</label>
+            <input class="input" id="fCity" name="portCity" placeholder="Rangpur" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fOrg">Ship / Organization</label>
+          <input class="input" id="fOrg" name="vesselOrCompany" placeholder="Company or academy wing" />
+        </div>
+        <div class="field">
+          <label for="fNotes">Notes</label>
+          <textarea class="textarea" id="fNotes" name="notes" rows="2" placeholder="Optional details"></textarea>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" name="isEmergency" />
+          <span>Mark as emergency contact</span>
+        </label>
       </div>
-
-      <input name="name" placeholder="Full Name *" required />
-      <input name="wing" placeholder="Wing (Deck, Engine, Faculty...)" value="Deck" />
-      <input name="rank" placeholder="Rank / Role" />
-      <input name="cadetNo" placeholder="Cadet / ID No." />
-      <input name="phone" placeholder="Phone (+880...)" />
-      <input name="whatsapp" placeholder="WhatsApp (+880...)" />
-      <input class="full" name="email" type="email" placeholder="Email" />
-      <input name="vesselOrCompany" placeholder="Ship / Manning Agency" />
-      <input name="portCity" placeholder="Port / City" />
-      <textarea class="full" name="notes" rows="2" placeholder="Notes"></textarea>
-      <label class="full" style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
-        <input type="checkbox" name="isEmergency" /> Mark as Emergency / Key Contact
-      </label>
-
-      <div class="actions full">
-        <button type="submit" class="primary">Save Contact</button>
-        <button type="button" onclick="contactDialog.close()">Cancel</button>
+      <div class="dlg-foot">
+        <button class="btn" type="button" data-close="contactDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="saveContactBtn">Save contact</button>
       </div>
     </form>
   </dialog>
 
-  <!-- Import with Dry-Run Preview -->
+  <!-- Import Dialog -->
   <dialog id="importDialog">
-    <form id="importForm" class="form-grid">
-      <h3 class="full" style="margin:0;">Import CSV / JSON (With Preview)</h3>
-      <div class="full actions">
-        <button type="button" class="small" id="templateBtn">Download CSV Template</button>
+    <form id="importForm">
+      <div class="dlg-head">
+        <h3>Import contacts</h3>
+        <button class="btn btn-icon btn-sm" type="button" data-close="importDialog" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
       </div>
-      <input class="full" type="file" id="importFile" accept=".csv,.json,application/json,text/csv" required />
-      <select id="importMode">
-        <option value="merge">Merge (keep existing)</option>
-        <option value="replace">Replace (overwrite directory)</option>
-      </select>
-      <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;">
-        <input type="checkbox" id="skipDupes" checked /> Skip duplicates (phone/email)
-      </label>
-      <div id="importPreview" class="preview-box full hidden"></div>
-      <div class="actions full">
-        <button type="submit" class="primary" id="commitImportBtn" disabled>Confirm Import</button>
-        <button type="button" onclick="importDialog.close()">Cancel</button>
+      <div class="dlg-body">
+        <div id="importError" class="form-err hidden"></div>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">
+          Upload a spreadsheet (.csv) or backup file (.json).
+          <button type="button" id="templateBtn" style="border:none;background:none;color:var(--accent);font-weight:600;padding:0;cursor:pointer;text-decoration:underline;">Download sample sheet</button>
+        </p>
+        <div class="field">
+          <label for="importFile">Choose file</label>
+          <input class="input" type="file" id="importFile" accept=".csv,.json,application/json,text/csv" required style="padding:8px;" />
+        </div>
+        <div class="field">
+          <label for="importMode">Import mode</label>
+          <select class="select" id="importMode">
+            <option value="merge">Keep existing &amp; add new</option>
+            <option value="replace">Replace entire directory</option>
+          </select>
+        </div>
+        <label class="check-row" id="skipDupesRow">
+          <input type="checkbox" id="skipDupes" checked />
+          <span>Skip duplicates matching phone or email</span>
+        </label>
+        <div id="importPreview" class="preview-box hidden"></div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" type="button" data-close="importDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="commitImportBtn" disabled>Import</button>
       </div>
     </form>
   </dialog>
 
-  <!-- Audit Log -->
+  <!-- Recent Changes Dialog -->
   <dialog id="auditDialog">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <h3 style="margin:0;">Admin Audit Log</h3>
-      <button type="button" class="small" onclick="auditDialog.close()">Close</button>
+    <div class="dlg-head">
+      <h3>Recent changes</h3>
+      <button class="btn btn-icon btn-sm" data-close="auditDialog" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
     </div>
-    <div id="auditList"></div>
+    <div class="dlg-body" id="auditList"></div>
   </dialog>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="confirmDialog" style="width:min(380px, calc(100vw - 28px));">
+    <div class="dlg-head">
+      <h3 id="confirmTitle">Confirm</h3>
+    </div>
+    <div class="dlg-body">
+      <p id="confirmMessage" style="margin:0;color:var(--muted);font-size:0.94rem;"></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="confirmCancelBtn" type="button">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn" type="button">Confirm</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const TOKEN_KEY = 'bmar_admin_token';
-    const FAV_KEY = 'bmar_fav_ids';
-    let contacts = [];
-    let pendingImport = [];
-    let currentPhotoData = '';
-    let tableMode = false;
+    (() => {
+      const $ = (id) => document.getElementById(id);
 
-    const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
-    const isAdmin = () => Boolean(getToken());
-    const authHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` });
-    const getFavs = () => new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('');
-    const waLink = (num) => {
-      const clean = String(num || '').replace(/\D/g, '');
-      return clean ? `https://wa.me/${clean}` : '';
-    };
+      const TOKEN_KEY = 'bmar_admin_token';
+      const FAV_KEY = 'bmar_saved_ids';
+      const CACHE_KEY = 'bmar_contacts_cache_v2';
+      const THEME_KEY = 'bmar_theme';
+      const CSV_FIELDS = ['name', 'wing', 'rank', 'cadetNo', 'phone', 'whatsapp', 'email', 'vesselOrCompany', 'portCity', 'notes', 'isEmergency'];
 
-    function syncAdminUI() {
-      const admin = isAdmin();
-      loginBtn.classList.toggle('hidden', admin);
-      logoutBtn.classList.toggle('hidden', !admin);
-      addBtn.classList.toggle('hidden', !admin);
-      importBtn.classList.toggle('hidden', !admin);
-      auditBtn.classList.toggle('hidden', !admin);
-    }
+      let contacts = [];
+      let pendingImport = [];
+      let currentPhotoData = '';
+      let activeFilter = 'ALL'; // 'ALL' | 'EM' | 'SAVED' | wing name
+      let listMode = false;
+      let activeDetailId = null;
+      let toastTimer = null;
+      let confirmResolver = null;
+      let isLoading = false;
 
-    window.toggleFav = (id) => {
-      const favs = getFavs();
-      favs.has(id) ? favs.delete(id) : favs.add(id);
-      localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
-      render();
-    };
-
-    window.downloadVCard = (id) => {
-      const c = contacts.find(x => x.id === id);
-      if (!c) return;
-      const vcf = [
-        'BEGIN:VCARD',
-        'VERSION:3.0',
-        `FN:${c.name}`,
-        `ORG:${c.vesselOrCompany || 'BMAR 6th Batch'}`,
-        `TITLE:${[c.rank, c.wing].filter(Boolean).join(' - ')}`,
-        c.phone ? `TEL;TYPE=CELL:${c.phone}` : '',
-        c.email ? `EMAIL:${c.email}` : '',
-        c.notes ? `NOTE:${c.notes} ${c.cadetNo ? '(ID: ' + c.cadetNo + ')' : ''}`.trim() : '',
-        'END:VCARD'
-      ].filter(Boolean).join('\r\n');
-      downloadFile(`${c.name.replace(/[^a-z0-9]+/gi, '_')}.vcf`, vcf, 'text/vcard');
-    };
-
-    function renderAvatar(c) {
-      if (c.photoData) {
-        return `<img class="avatar" src="${esc(c.photoData)}" alt="${esc(c.name)}" loading="lazy" />`;
+      // Safe storage wrappers
+      function storeGet(store, key, fallback = '') {
+        try { return store.getItem(key) ?? fallback; } catch { return fallback; }
       }
-      return `<div class="avatar">${esc(initials(c.name))}</div>`;
-    }
+      function storeSet(store, key, val) {
+        try { store.setItem(key, val); } catch { /* ignore */ }
+      }
+      function storeDel(store, key) {
+        try { store.removeItem(key); } catch { /* ignore */ }
+      }
 
-    function filteredContacts() {
-      const q = searchInput.value.trim().toLowerCase();
-      const wing = wingFilter.value;
-      const favs = getFavs();
-      return contacts
-        .filter(c => {
-          if (wing && c.wing !== wing) return false;
-          if (favOnly.checked && !favs.has(c.id)) return false;
-          if (emOnly.checked && !c.isEmergency) return false;
-          if (!q) return true;
-          return [c.name, c.wing, c.rank, c.cadetNo, c.vesselOrCompany, c.portCity, c.phone, c.email, c.notes]
-            .some(v => String(v || '').toLowerCase().includes(q));
-        })
-        .sort((a, b) => Number(favs.has(b.id)) - Number(favs.has(a.id)));
-    }
+      const getToken = () => storeGet(sessionStorage, TOKEN_KEY, '');
+      const isAdmin = () => Boolean(getToken());
+      const authHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` });
 
-    function renderWings() {
-      const current = wingFilter.value;
-      const wings = [...new Set(contacts.map(c => c.wing).filter(Boolean))].sort();
-      wingFilter.innerHTML = '<option value="">All Wings</option>' + wings.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
-      wingFilter.value = wings.includes(current) ? current : '';
+      function getFavs() {
+        try {
+          const parsed = JSON.parse(storeGet(localStorage, FAV_KEY, '[]'));
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          return new Set();
+        }
+      }
+      function saveFavs(set) {
+        storeSet(localStorage, FAV_KEY, JSON.stringify([...set]));
+      }
 
-      wingChips.innerHTML = [`<span class="chip ${!wingFilter.value ? 'active' : ''}" data-wing="">All (${contacts.length})</span>`]
-        .concat(wings.map(w => `<span class="chip ${wingFilter.value === w ? 'active' : ''}" data-wing="${esc(w)}">${esc(w)}</span>`))
-        .join('');
-      wingChips.querySelectorAll('.chip').forEach(ch => ch.onclick = () => {
-        wingFilter.value = ch.dataset.wing;
-        render();
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+
+      const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('') || '?';
+
+      function toneIndex(contact) {
+        const key = (contact.wing || contact.name || '').toLowerCase();
+        if (key.includes('deck')) return 0;
+        if (key.includes('engine')) return 1;
+        if (key.includes('faculty')) return 2;
+        if (key.includes('admin')) return 3;
+        if (key.includes('medical')) return 4;
+        let sum = 0;
+        for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
+        return sum % 6;
+      }
+
+      function safePhotoUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s)) return s;
+        if (/^https?:\/\//i.test(s)) return s;
+        return '';
+      }
+
+      const safeTel = (p) => String(p || '').replace(/[^\d+]/g, '');
+      const waHref = (n) => {
+        const digits = String(n || '').replace(/\D/g, '');
+        return digits ? `https://wa.me/${digits}` : '';
+      };
+
+      function avatarMarkup(c, extraClass = '') {
+        const photo = safePhotoUrl(c.photoData);
+        const init = esc(initials(c.name));
+        const tone = toneIndex(c);
+        if (photo) {
+          return `<img class="avatar ${extraClass}" src="${esc(photo)}" alt="${esc(c.name)}" loading="lazy" data-initials="${init}" data-tone="${tone}" data-cls="${esc(extraClass)}" />`;
+        }
+        return `<div class="avatar ${extraClass} tone-${tone}">${init}</div>`;
+      }
+
+      // Swap broken images back to initials automatically
+      document.addEventListener('error', (e) => {
+        const img = e.target;
+        if (img && img.tagName === 'IMG' && img.dataset && img.dataset.initials) {
+          const div = document.createElement('div');
+          div.className = `avatar ${img.dataset.cls || ''} tone-${img.dataset.tone || 0}`;
+          div.textContent = img.dataset.initials;
+          img.replaceWith(div);
+        }
+      }, true);
+
+      // Theme
+      const sunIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      const moonIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          $('themeBtn').innerHTML = sunIcon;
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          $('themeBtn').innerHTML = moonIcon;
+        }
+        storeSet(localStorage, THEME_KEY, mode);
+      }
+
+      applyTheme(storeGet(localStorage, THEME_KEY, 'light'));
+      $('themeBtn').onclick = () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      };
+
+      // Toast
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      // Confirmation modal
+      function askConfirm(title, message, okText = 'Confirm', danger = true) {
+        $('confirmTitle').textContent = title;
+        $('confirmMessage').textContent = message;
+        $('confirmOkBtn').textContent = okText;
+        $('confirmOkBtn').className = `btn ${danger ? 'btn-danger' : 'btn-primary'}`;
+        $('confirmDialog').showModal();
+        return new Promise((resolve) => { confirmResolver = resolve; });
+      }
+      $('confirmOkBtn').onclick = () => { $('confirmDialog').close(); if (confirmResolver) confirmResolver(true); confirmResolver = null; };
+      $('confirmCancelBtn').onclick = () => { $('confirmDialog').close(); if (confirmResolver) confirmResolver(false); confirmResolver = null; };
+      $('confirmDialog').addEventListener('cancel', () => { if (confirmResolver) confirmResolver(false); confirmResolver = null; });
+
+      // Close modal helpers
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => $(btn.dataset.close).close());
       });
-    }
+      document.querySelectorAll('dialog').forEach((dlg) => {
+        dlg.addEventListener('click', (e) => {
+          if (e.target === dlg) dlg.close();
+        });
+      });
 
-    function render() {
-      renderWings();
-      const rows = filteredContacts();
-      const admin = isAdmin();
-      const favs = getFavs();
+      // Dropdown menu
+      function closeMenu() { $('dropdownMenu').classList.add('hidden'); }
+      $('menuBtn').onclick = (e) => {
+        e.stopPropagation();
+        $('dropdownMenu').classList.toggle('hidden');
+      };
+      document.addEventListener('click', (e) => {
+        if (!$('dropdownMenu').contains(e.target) && e.target !== $('menuBtn')) closeMenu();
+      });
 
-      cardsView.classList.toggle('hidden', tableMode);
-      tableWrap.classList.toggle('hidden', !tableMode);
+      function syncAdminUI() {
+        const admin = isAdmin();
+        $('adminBtn').classList.toggle('hidden', admin);
+        $('addBtn').classList.toggle('hidden', !admin);
+        $('adminMenuGroup').classList.toggle('hidden', !admin);
+        $('logoutGroup').classList.toggle('hidden', !admin);
+      }
 
-      cardsView.innerHTML = rows.map(c => {
-        const wa = waLink(c.whatsapp || c.phone);
-        return `
-        <article class="card ${c.isEmergency ? 'emergency' : ''}">
-          <button class="star-btn" title="Pin contact" onclick="toggleFav('${esc(c.id)}')">${favs.has(c.id) ? '★' : '☆'}</button>
-          <div class="card-top">
-            ${renderAvatar(c)}
-            <div>
-              <h3>${esc(c.name)}</h3>
-              <div style="margin-top:4px;">
-                <span class="pill">${esc(c.wing)}</span>
-                ${c.isEmergency ? '<span class="pill badge-em">Emergency</span>' : ''}
+      function handleUnauthorized() {
+        storeDel(sessionStorage, TOKEN_KEY);
+        syncAdminUI();
+        render();
+        toast('Please sign in again to save changes');
+        openLogin();
+      }
+
+      // Filters & rendering
+      function getFiltered() {
+        const q = $('searchInput').value.trim().toLowerCase();
+        const favs = getFavs();
+        return contacts
+          .filter((c) => {
+            if (activeFilter === 'EM' && !c.isEmergency) return false;
+            if (activeFilter === 'SAVED' && !favs.has(c.id)) return false;
+            if (!['ALL', 'EM', 'SAVED'].includes(activeFilter) && c.wing !== activeFilter) return false;
+            if (!q) return true;
+            return [c.name, c.wing, c.rank, c.cadetNo, c.vesselOrCompany, c.portCity, c.phone, c.whatsapp, c.email, c.notes]
+              .some((v) => String(v || '').toLowerCase().includes(q));
+          })
+          .sort((a, b) => {
+            const favDiff = Number(favs.has(b.id)) - Number(favs.has(a.id));
+            if (favDiff !== 0) return favDiff;
+            const emDiff = Number(Boolean(b.isEmergency)) - Number(Boolean(a.isEmergency));
+            if (emDiff !== 0) return emDiff;
+            return (a.name || '').localeCompare(b.name || '');
+          });
+      }
+
+      function renderFilters() {
+        const wings = [...new Set(contacts.map((c) => c.wing).filter(Boolean))].sort();
+        const validSet = new Set(['ALL', 'EM', 'SAVED', ...wings]);
+        if (!validSet.has(activeFilter)) activeFilter = 'ALL';
+
+        const hasEm = contacts.some((c) => c.isEmergency);
+        const favCount = [...getFavs()].filter((id) => contacts.some((c) => c.id === id)).length;
+
+        const items = [{ key: 'ALL', label: 'All' }];
+        if (hasEm) items.push({ key: 'EM', label: 'Emergency', em: true });
+        if (favCount > 0 || activeFilter === 'SAVED') items.push({ key: 'SAVED', label: 'Saved' });
+        wings.forEach((w) => items.push({ key: w, label: w }));
+
+        $('filterStrip').innerHTML = items.map((it) => `
+          <button type="button" class="chip ${it.em ? 'em-chip' : ''} ${activeFilter === it.key ? 'active' : ''}" data-filter="${esc(it.key)}">
+            ${esc(it.label)}
+          </button>
+        `).join('');
+
+        $('filterStrip').querySelectorAll('.chip').forEach((ch) => {
+          ch.onclick = () => {
+            activeFilter = ch.dataset.filter;
+            render();
+          };
+        });
+      }
+
+      function renderSkeletons() {
+        $('tableWrap').classList.add('hidden');
+        $('stateBox').classList.add('hidden');
+        $('cardsGrid').classList.remove('hidden');
+        $('contactCount').textContent = '';
+        $('cardsGrid').innerHTML = Array.from({ length: 6 }).map(() => `
+          <div class="skel-card">
+            <div style="display:flex;gap:12px;align-items:center;">
+              <div class="skel" style="width:54px;height:54px;border-radius:14px;flex-shrink:0;"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <div class="skel" style="height:16px;width:68%;"></div>
+                <div class="skel" style="height:12px;width:44%;"></div>
               </div>
-              ${c.rank || c.cadetNo ? `<div class="sub">${esc([c.rank, c.cadetNo].filter(Boolean).join(' • '))}</div>` : ''}
+            </div>
+            <div class="skel" style="height:12px;width:58%;"></div>
+            <div style="display:flex;gap:7px;">
+              <div class="skel" style="height:36px;flex:1;border-radius:9px;"></div>
+              <div class="skel" style="height:36px;flex:1;border-radius:9px;"></div>
             </div>
           </div>
-          <div class="meta">
-            ${c.vesselOrCompany ? `<div><strong>Org/Ship:</strong> ${esc(c.vesselOrCompany)}</div>` : ''}
-            ${c.portCity ? `<div><strong>Port/City:</strong> ${esc(c.portCity)}</div>` : ''}
-            ${c.phone ? `<div><strong>Phone:</strong> <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>` : ''}
-            ${c.email ? `<div><strong>Email:</strong> <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ''}
-            ${c.notes ? `<div class="sub">${esc(c.notes)}</div>` : ''}
-          </div>
-          <div class="quick-links">
-            ${c.phone ? `<a href="tel:${esc(c.phone)}">Call</a>` : ''}
-            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-            ${c.email ? `<a href="mailto:${esc(c.email)}">Email</a>` : ''}
-            <button onclick="downloadVCard('${esc(c.id)}')">.vcf</button>
-            ${admin ? `<button onclick="openEdit('${esc(c.id)}')">Edit</button><button class="danger" onclick="removeContact('${esc(c.id)}')">Delete</button>` : ''}
-          </div>
-        </article>`;
-      }).join('') || '<p class="sub">No matching contacts.</p>';
-
-      tableBody.innerHTML = rows.map(c => `
-        <tr>
-          <td><strong>${esc(c.name)}</strong>${c.isEmergency ? ' <span class="pill badge-em">EM</span>' : ''}</td>
-          <td>${esc(c.wing)} / ${esc(c.rank)}</td>
-          <td>${esc(c.cadetNo)}</td>
-          <td>${esc(c.vesselOrCompany)}</td>
-          <td>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}</td>
-          <td class="actions">
-            <button class="small" onclick="downloadVCard('${esc(c.id)}')">.vcf</button>
-            ${admin ? `<button class="small" onclick="openEdit('${esc(c.id)}')">Edit</button><button class="small danger" onclick="removeContact('${esc(c.id)}')">Del</button>` : ''}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    async function loadContacts() {
-      try {
-        const res = await fetch('/api/contacts');
-        if (!res.ok) throw new Error();
-        contacts = await res.json();
-        syncInfo.textContent = `${contacts.length} contacts • Synced ${new Date().toLocaleTimeString()}`;
-        render();
-      } catch {
-        syncInfo.textContent = 'Connection error';
+        `).join('');
       }
-    }
 
-    // Optional photo compression (~320px JPEG)
-    function setPhotoPreview(src) {
-      currentPhotoData = src || '';
-      photoPreview.src = currentPhotoData;
-      photoPreview.classList.toggle('hidden', !currentPhotoData);
-      photoPlaceholder.classList.toggle('hidden', Boolean(currentPhotoData));
-    }
+      function showErrorState() {
+        $('cardsGrid').classList.add('hidden');
+        $('tableWrap').classList.add('hidden');
+        $('contactCount').textContent = '';
+        $('stateBox').classList.remove('hidden');
+        $('stateBox').innerHTML = `
+          <h3>Couldn't load contacts right now</h3>
+          <p>Please check your connection and try again.</p>
+          <button class="btn btn-primary" id="retryLoadBtn">Try again</button>
+        `;
+        $('retryLoadBtn').onclick = () => loadContacts(true);
+      }
 
-    photoFile.onchange = () => {
-      const file = photoFile.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const max = 320;
-          const scale = Math.min(max / img.width, max / img.height, 1);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          setPhotoPreview(canvas.toDataURL('image/jpeg', 0.78));
-          photoUrl.value = '';
+      function render() {
+        if (isLoading && contacts.length === 0) return renderSkeletons();
+        renderFilters();
+
+        const rows = getFiltered();
+        const favs = getFavs();
+        const q = $('searchInput').value.trim();
+        $('clearSearchBtn').classList.toggle('hidden', !q);
+
+        if (contacts.length === 0) {
+          $('cardsGrid').classList.add('hidden');
+          $('tableWrap').classList.add('hidden');
+          $('stateBox').classList.remove('hidden');
+          $('contactCount').textContent = '0 contacts';
+          $('stateBox').innerHTML = `
+            <h3>No contacts yet</h3>
+            <p>${isAdmin() ? 'Add your first contact or import a list to get started.' : 'Contacts will appear here once added.'}</p>
+            ${isAdmin() ? '<button class="btn btn-primary" id="emptyAddBtn">Add contact</button>' : ''}
+          `;
+          if ($('emptyAddBtn')) $('emptyAddBtn').onclick = () => openContactForm();
+          return;
+        }
+
+        if (rows.length === 0) {
+          $('cardsGrid').classList.add('hidden');
+          $('tableWrap').classList.add('hidden');
+          $('stateBox').classList.remove('hidden');
+          $('contactCount').textContent = `0 of ${contacts.length}`;
+          $('stateBox').innerHTML = `
+            <h3>No matches found</h3>
+            <p>Try a different name, wing, or filter.</p>
+            <button class="btn" id="resetFilterBtn">Show all contacts</button>
+          `;
+          $('resetFilterBtn').onclick = () => {
+            $('searchInput').value = '';
+            activeFilter = 'ALL';
+            render();
+          };
+          return;
+        }
+
+        $('stateBox').classList.add('hidden');
+        $('contactCount').textContent = rows.length === contacts.length
+          ? `${contacts.length} ${contacts.length === 1 ? 'contact' : 'contacts'}`
+          : `${rows.length} of ${contacts.length}`;
+
+        const useList = listMode && window.innerWidth > 640;
+        $('cardsGrid').classList.toggle('hidden', useList);
+        $('tableWrap').classList.toggle('hidden', !useList);
+
+        const starSvg = (saved) => saved
+          ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>'
+          : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>';
+
+        $('cardsGrid').innerHTML = rows.map((c) => {
+          const saved = favs.has(c.id);
+          const roleLine = [c.wing, c.rank].filter(Boolean).join(' · ');
+          const subLine = [c.vesselOrCompany, c.portCity].filter(Boolean).join(' • ');
+          const tel = safeTel(c.phone);
+          const wa = waHref(c.whatsapp || c.phone);
+          const acts = [];
+          if (tel) acts.push(`<a class="act act-call" href="tel:${esc(tel)}" data-stop="1">Call</a>`);
+          if (wa) acts.push(`<a class="act act-wa" href="${esc(wa)}" target="_blank" rel="noopener" data-stop="1">WhatsApp</a>`);
+          if (c.email) acts.push(`<a class="act" href="mailto:${esc(c.email)}" data-stop="1">Email</a>`);
+
+          return `
+            <article class="card" data-open="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.name)}">
+              <button class="star-btn ${saved ? 'saved' : ''}" type="button" data-fav="${esc(c.id)}" aria-label="${saved ? 'Remove from saved' : 'Save contact'}" title="${saved ? 'Saved' : 'Save'}">
+                ${starSvg(saved)}
+              </button>
+              <div class="card-head">
+                ${avatarMarkup(c)}
+                <div class="card-info">
+                  <h3 class="card-name">${esc(c.name)}</h3>
+                  <div class="card-role">
+                    ${c.isEmergency ? '<span class="em-dot" title="Emergency"></span>' : ''}
+                    <span>${esc(roleLine || 'Member')}</span>
+                  </div>
+                </div>
+              </div>
+              ${subLine ? `<div class="card-subline">${esc(subLine)}</div>` : ''}
+              ${acts.length ? `<div class="card-actions">${acts.join('')}</div>` : ''}
+            </article>
+          `;
+        }).join('');
+
+        $('tableBody').innerHTML = rows.map((c) => {
+          const orgCity = [c.vesselOrCompany, c.portCity].filter(Boolean).join(' · ');
+          const tel = safeTel(c.phone);
+          return `
+            <tr data-open="${esc(c.id)}">
+              <td>
+                <div class="td-person">
+                  ${avatarMarkup(c, 'avatar-sm')}
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span>${esc(c.name)}</span>
+                      ${c.isEmergency ? '<span class="em-dot" title="Emergency"></span>' : ''}
+                    </div>
+                    ${c.rank ? `<div style="font-size:0.78rem;color:var(--muted);font-weight:400;">${esc(c.rank)}</div>` : ''}
+                  </div>
+                </div>
+              </td>
+              <td><span class="wing-pill">${esc(c.wing)}</span></td>
+              <td style="color:var(--muted);">${esc(c.cadetNo || '—')}</td>
+              <td style="color:var(--muted);">${esc(orgCity || '—')}</td>
+              <td>${tel ? `<a href="tel:${esc(tel)}" data-stop="1" style="color:var(--accent);font-weight:600;">${esc(c.phone)}</a>` : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Event delegation for cards & table rows
+      function handleListClick(e) {
+        if (e.target.closest('[data-stop]')) return;
+        const favBtn = e.target.closest('[data-fav]');
+        if (favBtn) {
+          e.stopPropagation();
+          const id = favBtn.dataset.fav;
+          const favs = getFavs();
+          if (favs.has(id)) {
+            favs.delete(id);
+            toast('Removed from saved');
+          } else {
+            favs.add(id);
+            toast('Saved for quick access');
+          }
+          saveFavs(favs);
+          render();
+          return;
+        }
+        const row = e.target.closest('[data-open]');
+        if (row) openDetail(row.dataset.open);
+      }
+
+      $('cardsGrid').addEventListener('click', handleListClick);
+      $('cardsGrid').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.dataset?.open) openDetail(e.target.dataset.open);
+      });
+      $('tableBody').addEventListener('click', handleListClick);
+
+      // Detail sheet
+      function copyText(text, label) {
+        if (!navigator.clipboard) {
+          toast('Could not copy');
+          return;
+        }
+        navigator.clipboard.writeText(text).then(() => toast(`${label} copied`)).catch(() => toast('Could not copy'));
+      }
+
+      function buildVCard(c) {
+        return [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${c.name}`,
+          `ORG:${c.vesselOrCompany || 'BMAR 6th Batch'}`,
+          `TITLE:${[c.rank, c.wing].filter(Boolean).join(' - ')}`,
+          c.phone ? `TEL;TYPE=CELL:${c.phone}` : '',
+          c.whatsapp && c.whatsapp !== c.phone ? `TEL;TYPE=VOICE:${c.whatsapp}` : '',
+          c.email ? `EMAIL:${c.email}` : '',
+          (c.notes || c.cadetNo) ? `NOTE:${[c.cadetNo ? `ID: ${c.cadetNo}` : '', c.notes].filter(Boolean).join(' | ')}` : '',
+          'END:VCARD'
+        ].filter(Boolean).join('\r\n');
+      }
+
+      function downloadFile(name, content, type) {
+        const url = URL.createObjectURL(new Blob([content], { type }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function openDetail(id) {
+        const c = contacts.find((x) => x.id === id);
+        if (!c) return;
+        activeDetailId = id;
+        const tel = safeTel(c.phone);
+        const wa = waHref(c.whatsapp || c.phone);
+
+        const actionBtns = [];
+        if (tel) actionBtns.push(`<a class="btn btn-primary btn-sm" href="tel:${esc(tel)}">Call</a>`);
+        if (wa) actionBtns.push(`<a class="btn btn-sm" style="background:var(--wa-soft);color:var(--wa);border-color:transparent;" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`);
+        if (c.email) actionBtns.push(`<a class="btn btn-sm" href="mailto:${esc(c.email)}">Email</a>`);
+        actionBtns.push(`<button class="btn btn-sm" type="button" id="dVcfBtn">Save contact</button>`);
+
+        const detailRow = (label, value, copyLabel = '') => value ? `
+          <div class="d-row">
+            <div style="min-width:0;">
+              <div class="d-label">${esc(label)}</div>
+              <div class="d-val">${esc(value)}</div>
+            </div>
+            ${copyLabel ? `<button class="btn btn-sm" type="button" data-copy="${esc(value)}" data-copy-label="${esc(copyLabel)}">Copy</button>` : ''}
+          </div>
+        ` : '';
+
+        $('detailBody').innerHTML = `
+          <div class="detail-hero">
+            ${avatarMarkup(c, 'avatar-lg')}
+            <h2>${esc(c.name)}</h2>
+            <div class="detail-badges">
+              <span class="wing-pill">${esc(c.wing)}</span>
+              ${c.isEmergency ? '<span class="em-pill">Emergency</span>' : ''}
+            </div>
+            ${c.rank ? `<div style="color:var(--muted);font-size:0.9rem;">${esc(c.rank)}</div>` : ''}
+          </div>
+          <div class="detail-actions">${actionBtns.join('')}</div>
+          <div>
+            ${detailRow('Phone', c.phone, 'Phone number')}
+            ${c.whatsapp && c.whatsapp !== c.phone ? detailRow('WhatsApp', c.whatsapp, 'WhatsApp number') : ''}
+            ${detailRow('Email', c.email, 'Email')}
+            ${detailRow('Cadet / ID number', c.cadetNo, 'ID number')}
+            ${detailRow('Ship / Organization', c.vesselOrCompany)}
+            ${detailRow('Port / City', c.portCity)}
+            ${detailRow('Notes', c.notes)}
+          </div>
+        `;
+
+        $('detailAdminFoot').classList.toggle('hidden', !isAdmin());
+        $('dVcfBtn').onclick = () => {
+          downloadFile(`${c.name.replace(/[^a-z0-9]+/gi, '_') || 'contact'}.vcf`, buildVCard(c), 'text/vcard');
+          toast('Contact file downloaded');
         };
-        img.src = reader.result;
+        $('detailBody').querySelectorAll('[data-copy]').forEach((b) => {
+          b.onclick = () => copyText(b.dataset.copy, b.dataset.copyLabel);
+        });
+        $('detailDialog').showModal();
+      }
+
+      $('detailEditBtn').onclick = () => {
+        const id = activeDetailId;
+        $('detailDialog').close();
+        if (id) openContactForm(id);
       };
-      reader.readAsDataURL(file);
-    };
 
-    photoUrl.oninput = () => setPhotoPreview(photoUrl.value.trim());
-    clearPhotoBtn.onclick = () => { photoFile.value = ''; photoUrl.value = ''; setPhotoPreview(''); };
+      $('detailDeleteBtn').onclick = async () => {
+        const c = contacts.find((x) => x.id === activeDetailId);
+        if (!c) return;
+        const ok = await askConfirm('Delete contact?', `Remove ${c.name} from the directory?`, 'Delete', true);
+        if (!ok) return;
+        const res = await fetch(`/api/contacts/${c.id}`, { method: 'DELETE', headers: authHeaders() });
+        if (res.status === 401) return handleUnauthorized();
+        if (!res.ok) return toast('Could not delete contact');
+        $('detailDialog').close();
+        toast('Contact deleted');
+        await loadContacts(false);
+      };
 
-    // Auth & Controls
-    loginBtn.onclick = () => { loginForm.reset(); loginDialog.showModal(); };
-    loginForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(loginForm));
-      const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      const out = await res.json();
-      if (!res.ok) return alert(out.error || 'Login failed');
-      sessionStorage.setItem(TOKEN_KEY, out.token);
-      loginDialog.close();
+      // Loading with instant cache + generous timeout for cold starts
+      async function fetchWithTimeout(url, ms = 45000) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        try {
+          return await fetch(url, { signal: ctrl.signal });
+        } finally {
+          clearTimeout(t);
+        }
+      }
+
+      async function loadContacts(showSkeleton = true) {
+        isLoading = true;
+        if (showSkeleton && contacts.length === 0) renderSkeletons();
+
+        const slowTimer = setTimeout(() => {
+          if (isLoading && contacts.length === 0) $('slowNote').classList.remove('hidden');
+        }, 4500);
+
+        try {
+          let res = await fetchWithTimeout('/api/contacts', 45000);
+          if (!res.ok && res.status >= 500) {
+            await new Promise((r) => setTimeout(r, 2500));
+            res = await fetchWithTimeout('/api/contacts', 35000);
+          }
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error();
+          contacts = data;
+          storeSet(localStorage, CACHE_KEY, JSON.stringify(contacts));
+          isLoading = false;
+          $('slowNote').classList.add('hidden');
+          render();
+        } catch {
+          isLoading = false;
+          $('slowNote').classList.add('hidden');
+          if (contacts.length === 0) showErrorState();
+          else toast('Could not refresh contacts right now');
+        } finally {
+          clearTimeout(slowTimer);
+        }
+      }
+
+      // Search & layout controls
+      $('searchInput').oninput = render;
+      $('clearSearchBtn').onclick = () => { $('searchInput').value = ''; $('searchInput').focus(); render(); };
+      $('cardViewBtn').onclick = () => {
+        listMode = false;
+        $('cardViewBtn').classList.add('active');
+        $('listViewBtn').classList.remove('active');
+        render();
+      };
+      $('listViewBtn').onclick = () => {
+        listMode = true;
+        $('listViewBtn').classList.add('active');
+        $('cardViewBtn').classList.remove('active');
+        render();
+      };
+      window.addEventListener('resize', () => { if (contacts.length) render(); });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
+          e.preventDefault();
+          $('searchInput').focus();
+        }
+      });
+
+      // Admin login
+      function openLogin() {
+        $('loginForm').reset();
+        $('loginError').classList.add('hidden');
+        $('loginPass').type = 'password';
+        $('togglePassBtn').textContent = 'Show';
+        $('loginDialog').showModal();
+      }
+      $('adminBtn').onclick = openLogin;
+      $('togglePassBtn').onclick = () => {
+        const show = $('loginPass').type === 'password';
+        $('loginPass').type = show ? 'text' : 'password';
+        $('togglePassBtn').textContent = show ? 'Hide' : 'Show';
+      };
+
+      $('loginForm').onsubmit = async (e) => {
+        e.preventDefault();
+        $('loginError').classList.add('hidden');
+        $('loginSubmitBtn').disabled = true;
+        $('loginSubmitBtn').textContent = 'Signing in…';
+        try {
+          const data = Object.fromEntries(new FormData($('loginForm')));
+          const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            $('loginError').textContent = out.error || 'Incorrect username or password.';
+            $('loginError').classList.remove('hidden');
+            return;
+          }
+          storeSet(sessionStorage, TOKEN_KEY, out.token);
+          $('loginDialog').close();
+          syncAdminUI();
+          render();
+          toast('Signed in');
+        } catch {
+          $('loginError').textContent = 'Could not sign in right now. Please try again.';
+          $('loginError').classList.remove('hidden');
+        } finally {
+          $('loginSubmitBtn').disabled = false;
+          $('loginSubmitBtn').textContent = 'Sign in';
+        }
+      };
+
+      // Photo card picker & compression
+      function refreshPhotoUI(src) {
+        currentPhotoData = safePhotoUrl(src);
+        const has = Boolean(currentPhotoData);
+        $('photoPreview').src = currentPhotoData || '';
+        $('photoPreview').classList.toggle('hidden', !has);
+        $('photoPlaceholder').classList.toggle('hidden', has);
+        $('removePhotoBtn').classList.toggle('hidden', !has);
+        $('pickPhotoBtn').textContent = has ? 'Change photo' : 'Add photo';
+        const nm = $('fName').value || '?';
+        $('photoPlaceholder').textContent = initials(nm);
+      }
+
+      $('fName').oninput = () => {
+        if (!currentPhotoData) $('photoPlaceholder').textContent = initials($('fName').value || '?');
+      };
+      $('pickPhotoBtn').onclick = () => $('photoFile').click();
+      $('urlToggleBtn').onclick = () => $('urlRow').classList.toggle('hidden');
+      $('removePhotoBtn').onclick = () => {
+        $('photoFile').value = '';
+        $('photoUrlInput').value = '';
+        refreshPhotoUI('');
+      };
+      $('photoUrlInput').oninput = () => refreshPhotoUI($('photoUrlInput').value.trim());
+
+      $('photoFile').onchange = () => {
+        const file = $('photoFile').files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 360;
+            const scale = Math.min(max / img.width, max / img.height, 1);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            $('photoUrlInput').value = '';
+            refreshPhotoUI(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = () => toast('Could not read that image');
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      // Add / Edit Contact
+      function openContactForm(id = '') {
+        $('contactForm').reset();
+        $('contactError').classList.add('hidden');
+        $('urlRow').classList.add('hidden');
+        $('photoFile').value = '';
+        $('photoUrlInput').value = '';
+
+        const form = $('contactForm');
+        if (id) {
+          const c = contacts.find((x) => x.id === id);
+          if (!c) return;
+          $('contactDialogTitle').textContent = 'Edit contact';
+          form.elements.id.value = c.id;
+          form.elements.name.value = c.name || '';
+          form.elements.wing.value = c.wing || '';
+          form.elements.rank.value = c.rank || '';
+          form.elements.cadetNo.value = c.cadetNo || '';
+          form.elements.phone.value = c.phone || '';
+          form.elements.whatsapp.value = c.whatsapp || '';
+          form.elements.email.value = c.email || '';
+          form.elements.vesselOrCompany.value = c.vesselOrCompany || '';
+          form.elements.portCity.value = c.portCity || '';
+          form.elements.notes.value = c.notes || '';
+          form.elements.isEmergency.checked = Boolean(c.isEmergency);
+          if (/^https?:\/\//i.test(c.photoData || '')) {
+            $('photoUrlInput').value = c.photoData;
+            $('urlRow').classList.remove('hidden');
+          }
+          refreshPhotoUI(c.photoData || '');
+        } else {
+          $('contactDialogTitle').textContent = 'Add contact';
+          form.elements.id.value = '';
+          form.elements.wing.value = 'Deck';
+          refreshPhotoUI('');
+        }
+        $('contactDialog').showModal();
+      }
+
+      $('addBtn').onclick = () => openContactForm();
+
+      $('contactForm').onsubmit = async (e) => {
+        e.preventDefault();
+        $('contactError').classList.add('hidden');
+        const raw = Object.fromEntries(new FormData($('contactForm')));
+        if (!String(raw.name || '').trim()) {
+          $('contactError').textContent = 'Please enter a name.';
+          $('contactError').classList.remove('hidden');
+          return;
+        }
+        const id = raw.id;
+        delete raw.id;
+        raw.isEmergency = $('contactForm').elements.isEmergency.checked;
+        raw.photoData = currentPhotoData;
+
+        $('saveContactBtn').disabled = true;
+        $('saveContactBtn').textContent = 'Saving…';
+        try {
+          const res = await fetch(id ? `/api/contacts/${id}` : '/api/contacts', {
+            method: id ? 'PUT' : 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify(raw)
+          });
+          if (res.status === 401) {
+            $('contactDialog').close();
+            return handleUnauthorized();
+          }
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            $('contactError').textContent = out.error || 'Could not save contact.';
+            $('contactError').classList.remove('hidden');
+            return;
+          }
+          $('contactDialog').close();
+          toast(id ? 'Contact updated' : 'Contact added');
+          await loadContacts(false);
+        } catch {
+          $('contactError').textContent = 'Could not save right now. Please try again.';
+          $('contactError').classList.remove('hidden');
+        } finally {
+          $('saveContactBtn').disabled = false;
+          $('saveContactBtn').textContent = 'Save contact';
+        }
+      };
+
+      // Proper RFC-4180 CSV parser (handles blank cells, quoted commas & newlines)
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell.trim());
+            cell = '';
+          } else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(cell.trim());
+            if (row.some((v) => v !== '')) rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+        row.push(cell.trim());
+        if (row.some((v) => v !== '')) rows.push(row);
+        if (rows.length < 2) return [];
+
+        const headers = rows[0].map((h) => h.replace(/^\uFEFF/, '').trim());
+        return rows.slice(1).map((vals) => {
+          const obj = {};
+          headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ''; });
+          if (obj.category && !obj.wing) obj.wing = obj.category;
+          if (obj.role && !obj.rank) obj.rank = obj.role;
+          obj.isEmergency = String(obj.isEmergency).toLowerCase() === 'true';
+          return obj;
+        });
+      }
+
+      // Import
+      function openImport() {
+        $('importForm').reset();
+        $('importError').classList.add('hidden');
+        $('importPreview').classList.add('hidden');
+        $('skipDupesRow').classList.remove('hidden');
+        $('commitImportBtn').disabled = true;
+        pendingImport = [];
+        $('importDialog').showModal();
+      }
+
+      $('importMode').onchange = () => {
+        $('skipDupesRow').classList.toggle('hidden', $('importMode').value === 'replace');
+      };
+
+      $('templateBtn').onclick = () => {
+        const sample = [
+          CSV_FIELDS.join(','),
+          '"Cadet Sample","Deck","Senior Cadet","BMAR-06-099","+8801700000000","+8801700000000","sample@example.com","K Line","Rangpur","Sample note","false"'
+        ].join('\n');
+        downloadFile('bmar-sample-contacts.csv', sample, 'text/csv');
+      };
+
+      $('importFile').onchange = async () => {
+        $('importError').classList.add('hidden');
+        $('importPreview').classList.add('hidden');
+        $('commitImportBtn').disabled = true;
+        pendingImport = [];
+
+        const file = $('importFile').files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = file.name.toLowerCase().endsWith('.json') ? JSON.parse(text) : parseCsv(text);
+          pendingImport = (Array.isArray(parsed) ? parsed : (parsed.contacts || [])).filter((c) => c && String(c.name || '').trim());
+
+          if (pendingImport.length === 0) {
+            $('importError').textContent = 'No contacts with a name were found in this file.';
+            $('importError').classList.remove('hidden');
+            return;
+          }
+
+          const phones = new Set(contacts.map((c) => (c.phone || '').replace(/\D/g, '')).filter(Boolean));
+          const emails = new Set(contacts.map((c) => (c.email || '').toLowerCase()).filter(Boolean));
+          const dupes = pendingImport.filter((c) => {
+            const p = String(c.phone || '').replace(/\D/g, '');
+            const em = String(c.email || '').toLowerCase();
+            return (p && phones.has(p)) || (em && emails.has(em));
+          }).length;
+
+          const sampleNames = pendingImport.slice(0, 3).map((c) => esc(c.name)).join(', ');
+          $('importPreview').innerHTML = `
+            <strong>${pendingImport.length} ${pendingImport.length === 1 ? 'contact' : 'contacts'} ready</strong>
+            ${dupes ? `<div style="color:var(--muted);margin-top:3px;">${dupes} already match an existing phone or email.</div>` : ''}
+            <div style="color:var(--muted);margin-top:4px;font-size:0.8rem;">Preview: ${sampleNames}${pendingImport.length > 3 ? '…' : ''}</div>
+          `;
+          $('importPreview').classList.remove('hidden');
+          $('commitImportBtn').disabled = false;
+        } catch {
+          $('importError').textContent = 'Could not read that file. Please check the format.';
+          $('importError').classList.remove('hidden');
+        }
+      };
+
+      $('importForm').onsubmit = async (e) => {
+        e.preventDefault();
+        if (!pendingImport.length) return;
+        const mode = $('importMode').value;
+        if (mode === 'replace') {
+          const ok = await askConfirm(
+            'Replace all contacts?',
+            `This will remove the current ${contacts.length} contacts and replace them with ${pendingImport.length} from your file.`,
+            'Replace all',
+            true
+          );
+          if (!ok) return;
+        }
+        $('commitImportBtn').disabled = true;
+        $('commitImportBtn').textContent = 'Importing…';
+        try {
+          const res = await fetch('/api/contacts/import', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ mode, skipDuplicates: $('skipDupes').checked, contacts: pendingImport })
+          });
+          if (res.status === 401) {
+            $('importDialog').close();
+            return handleUnauthorized();
+          }
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            $('importError').textContent = out.error || 'Import failed.';
+            $('importError').classList.remove('hidden');
+            return;
+          }
+          $('importDialog').close();
+          toast(`Imported ${out.imported} contacts${out.skipped ? ` (${out.skipped} skipped)` : ''}`);
+          await loadContacts(false);
+        } catch {
+          $('importError').textContent = 'Could not finish importing. Please try again.';
+          $('importError').classList.remove('hidden');
+        } finally {
+          $('commitImportBtn').disabled = false;
+          $('commitImportBtn').textContent = 'Import';
+        }
+      };
+
+      // Recent changes
+      async function openAudit() {
+        $('auditList').innerHTML = '<p style="color:var(--muted);margin:0;">Loading…</p>';
+        $('auditDialog').showModal();
+        try {
+          const res = await fetch('/api/audit-logs', { headers: authHeaders() });
+          if (res.status === 401) {
+            $('auditDialog').close();
+            return handleUnauthorized();
+          }
+          if (!res.ok) throw new Error();
+          const logs = await res.json();
+          $('auditList').innerHTML = logs.map((l) => `
+            <div class="log-item">
+              <div><strong>${esc(l.action)}</strong> · ${esc(l.summary)}</div>
+              <div class="log-time">${esc(new Date(l.createdAt).toLocaleString())}</div>
+            </div>
+          `).join('') || '<p style="color:var(--muted);margin:0;">No changes recorded yet.</p>';
+        } catch {
+          $('auditList').innerHTML = '<p style="color:var(--muted);margin:0;">Could not load recent changes.</p>';
+        }
+      }
+
+      // Menu actions
+      $('dropdownMenu').addEventListener('click', (e) => {
+        const item = e.target.closest('[data-menu]');
+        if (!item) return;
+        closeMenu();
+        const act = item.dataset.menu;
+        if (act === 'import') openImport();
+        else if (act === 'audit') openAudit();
+        else if (act === 'print') window.print();
+        else if (act === 'logout') {
+          storeDel(sessionStorage, TOKEN_KEY);
+          syncAdminUI();
+          render();
+          toast('Signed out');
+        } else if (act === 'export-csv') {
+          const lines = [CSV_FIELDS.join(',')].concat(
+            contacts.map((c) => CSV_FIELDS.map((h) => `"${String(c[h] ?? '').replace(/"/g, '""')}"`).join(','))
+          );
+          downloadFile('bmar-contacts.csv', lines.join('\n'), 'text/csv');
+          toast('Spreadsheet downloaded');
+        } else if (act === 'export-json') {
+          downloadFile('bmar-contacts-backup.json', JSON.stringify(contacts, null, 2), 'application/json');
+          toast('Backup downloaded');
+        } else if (act === 'export-vcf') {
+          downloadFile('bmar-all-contacts.vcf', contacts.map(buildVCard).join('\r\n'), 'text/vcard');
+          toast('Phone contacts file downloaded');
+        }
+      });
+
+      // Boot: show saved snapshot instantly if present, then refresh quietly
       syncAdminUI();
-      render();
-    };
-    logoutBtn.onclick = () => { sessionStorage.removeItem(TOKEN_KEY); syncAdminUI(); render(); };
-    viewToggle.onclick = () => { tableMode = !tableMode; viewToggle.textContent = tableMode ? 'Card View' : 'Table View'; render(); };
-    searchInput.oninput = render;
-    wingFilter.onchange = render;
-    favOnly.onchange = render;
-    emOnly.onchange = renderssionStorage.setItem(TOKEN_KEY, out.token);
-      loginDialog.close();
-      syncAdminUI();
-      render();
-    };
-
-    logoutBtn.onclick = () => { sessionStorage.removeItem(TOKEN_KEY); syncAdminUI(); render(); };
-    viewToggle.onclick = () => { tableMode = !tableMode; viewToggle.textContent = tableMode ? 'Card View' : 'Table View'; render(); };
-    searchInput.oninput = render;
-    categoryFilter.onchange = render;
-
-    addBtn.onclick = () => {
-      contactDialogTitle.textContent = 'Add Contact';
-      contactForm.reset();
-      contactForm.elements.id.value = '';
-      contactDialog.showModal();
-    };
-
-    window.openEdit = (id) => {
-      const c = contacts.find(x => x.id === id);
-      if (!c) return;
-      contactDialogTitle.textContent = 'Edit Contact';
-      contactForm.elements.id.value = c.id;
-      contactForm.elements.name.value = c.name || '';
-      contactForm.elements.category.value = c.category || '';
-      contactForm.elements.role.value = c.role || '';
-      contactForm.elements.phone.value = c.phone || '';
-      contactForm.elements.email.value = c.email || '';
-      contactForm.elements.notes.value = c.notes || '';
-      contactDialog.showModal();
-    };
-
-    contactForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const raw = Object.fromEntries(new FormData(contactForm));
-      const id = raw.id;
-      delete raw.id;
-      const res = await fetch(id ? `/api/contacts/${id}` : '/api/contacts', {
-        method: id ? 'PUT' : 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify(raw)
-      });
-      if (!res.ok) return alert('Save failed (check admin session).');
-      contactDialog.close();
-      await loadContacts();
-    };
-
-    window.removeContact = async (id) => {
-      if (!confirm('Delete this contact?')) return;
-      const res = await fetch(`/api/contacts/${id}`, { method: 'DELETE', headers: authHeaders() });
-      if (!res.ok) return alert('Delete failed.');
-      await loadContacts();
-    };
-
-    function downloadFile(name, content, type) {
-      const blob = new Blob([content], { type });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    exportJsonBtn.onclick = () => downloadFile('bmar-contacts.json', JSON.stringify(contacts, null, 2), 'application/json');
-    exportCsvBtn.onclick = () => {
-      const headers = ['name', 'category', 'role', 'phone', 'email', 'notes'];
-      const lines = [headers.join(',')].concat(contacts.map(c => headers.map(h => `"${String(c[h] || '').replace(/"/g, '""')}"`).join(',')));
-      downloadFile('bmar-contacts.csv', lines.join('\n'), 'text/csv');
-    };
-
-    function parseCsv(text) {
-      const rows = text.trim().split(/\r?\n/);
-      if (rows.length < 2) return [];
-      const headers = rows[0].split(',').map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
-      return rows.slice(1).map(line => {
-        const vals = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
-        const obj = {};
-        headers.forEach((h, i) => { obj[h] = (vals[i] || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim(); });
-        return obj;
-      });
-    }
-
-    importBtn.onclick = () => { importForm.reset(); importDialog.showModal(); };
-    importForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const file = importFile.files[0];
-      if (!file) return;
-      const text = await file.text();
-      const parsed = file.name.toLowerCase().endsWith('.json') ? JSON.parse(text) : parseCsv(text);
-      const list = Array.isArray(parsed) ? parsed : (parsed.contacts || []);
-      const res = await fetch('/api/contacts/import', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ mode: importMode.value, contacts: list })
-      });
-      if (!res.ok) return alert('Import failed.');
-      importDialog.close();
-      await loadContacts();
-    };
-
-    syncAdminUI();
-    loadContacts();
+      try {
+        const cached = JSON.parse(storeGet(localStorage, CACHE_KEY, '[]'));
+        if (Array.isArray(cached) && cached.length > 0) {
+          contacts = cached;
+          render();
+          loadContacts(false);
+        } else {
+          loadContacts(true);
+        }
+      } catch {
+        loadContacts(true);
+      }
+    })();
   </script>
 </body>
 </html>
