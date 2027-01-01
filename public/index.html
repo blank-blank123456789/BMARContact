@@ -3,109 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f4c81" />
+  <meta name="theme-color" content="#0f4c81" id="themeMeta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>BMAR 6th Batch Directory</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4c81'/%3E%3Cpath d='M32 14v32M24 22h16M18 36c0 8 6.3 14 14 14s14-6 14-14M18 36l-4 3m32-3l4 3' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='15' r='3' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f3f6fa;
       --surface: #ffffff;
-      --surface-soft: #eef2f6;
-      --line: #e2e8f0;
+      --surface-soft: #edf2f7;
+      --line: #dfe6ef;
       --text: #0f2035;
-      --muted: #5b6d84;
+      --muted: #5a6d85;
       --accent: #0f4c81;
       --accent-hover: #0b3a63;
-      --accent-soft: #e8f1fa;
+      --accent-soft: #e6f0fa;
       --accent-text: #ffffff;
       --em: #b91c1c;
       --em-soft: #fef2f2;
       --em-line: #fecaca;
       --wa: #15803d;
-      --wa-soft: #ecfdf3;
+      --wa-soft: #eaf9ef;
       --star: #d97706;
-      --shadow: 0 1px 2px rgba(15, 32, 53, 0.04), 0 4px 14px rgba(15, 32, 53, 0.05);
-      --shadow-lg: 0 20px 50px rgba(15, 32, 53, 0.18);
+      --ok: #15803d;
+      --ok-soft: #ecfdf5;
+      --shadow: 0 1px 2px rgba(15, 32, 53, 0.04), 0 6px 18px rgba(15, 32, 53, 0.05);
+      --shadow-lg: 0 22px 54px rgba(10, 22, 38, 0.2);
       --radius: 16px;
-      --shimmer-a: #e9eef4;
-      --shimmer-b: #f6f8fb;
+      --shimmer-a: #e8eef5;
+      --shimmer-b: #f5f8fc;
+      --hero-bg: radial-gradient(circle at 12% 10%, #1d5d96 0%, #0d2f52 52%, #091d33 100%);
+      --hero-card: rgba(255, 255, 255, 0.11);
+      --hero-card-border: rgba(255, 255, 255, 0.2);
+      --hero-card-hover: rgba(255, 255, 255, 0.17);
+      --topbar-h: 60px;
     }
 
     [data-theme="dark"] {
-      --bg: #0c1320;
-      --surface: #131c2e;
-      --surface-soft: #1b273e;
-      --line: #26344d;
+      --bg: #0b1220;
+      --surface: #131d30;
+      --surface-soft: #1b2840;
+      --line: #273652;
       --text: #f1f5f9;
       --muted: #93a4bc;
       --accent: #56a8f5;
       --accent-hover: #7cc0ff;
-      --accent-soft: rgba(86, 168, 245, 0.15);
-      --accent-text: #081829;
+      --accent-soft: rgba(86, 168, 245, 0.16);
+      --accent-text: #071728;
       --em: #f87171;
-      --em-soft: rgba(248, 113, 113, 0.13);
+      --em-soft: rgba(248, 113, 113, 0.14);
       --em-line: rgba(248, 113, 113, 0.35);
       --wa: #4ade80;
-      --wa-soft: rgba(74, 222, 128, 0.12);
+      --wa-soft: rgba(74, 222, 128, 0.14);
       --star: #fbbf24;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
-      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.12);
+      --shadow: 0 2px 4px rgba(0, 0, 0, 0.28), 0 8px 22px rgba(0, 0, 0, 0.24);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.58);
       --shimmer-a: #1a263b;
       --shimmer-b: #24334d;
+      --hero-bg: radial-gradient(circle at 12% 10%, #173a61 0%, #0d2038 55%, #071120 100%);
+      --hero-card: rgba(255, 255, 255, 0.08);
+      --hero-card-border: rgba(255, 255, 255, 0.15);
+      --hero-card-hover: rgba(255, 255, 255, 0.13);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
+      margin: 0;
+      padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100svh;
       line-height: 1.4;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
     button, input, select, textarea { font: inherit; color: inherit; }
+    button, a { touch-action: manipulation; }
     a { color: inherit; text-decoration: none; }
     .hidden { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
 
-    /* Header */
+    /* Topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
+      padding-top: env(safe-area-inset-top);
     }
     .topbar-inner {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+      min-height: var(--topbar-h);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
+      flex: 1;
     }
     .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: #0f4c81;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.25);
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.28);
     }
     .brand-title {
-      font-size: 1.05rem;
+      font-size: clamp(0.95rem, 2.5vw, 1.08rem);
       font-weight: 700;
       letter-spacing: -0.015em;
       white-space: nowrap;
@@ -113,7 +145,7 @@
       text-overflow: ellipsis;
     }
     .brand-sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -122,7 +154,7 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
       position: relative;
     }
@@ -133,47 +165,75 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      height: 38px;
+      min-height: 40px;
       padding: 0 13px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
       font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
       white-space: nowrap;
+      position: relative;
     }
     .btn:hover { background: var(--surface-soft); }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
     .btn-primary {
       background: var(--accent);
       border-color: transparent;
       color: var(--accent-text);
     }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-danger {
-      background: var(--em);
-      border-color: transparent;
-      color: #fff;
-    }
+    .btn-danger { background: var(--em); border-color: transparent; color: #fff; }
     .btn-danger:hover { filter: brightness(0.93); }
-    .btn-soft-danger {
-      background: var(--em-soft);
-      border-color: var(--em-line);
-      color: var(--em);
-    }
-    .btn-icon { width: 38px; padding: 0; }
-    .btn-sm { height: 34px; padding: 0 11px; font-size: 0.82rem; border-radius: 9px; }
+    .btn-soft-danger { background: var(--em-soft); border-color: var(--em-line); color: var(--em); }
+    .btn-soft-ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
+    .btn-icon { width: 40px; padding: 0; flex-shrink: 0; }
+    .btn-sm { min-height: 36px; padding: 0 11px; font-size: 0.83rem; border-radius: 9px; }
 
-    /* Popover Menu */
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--em);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--surface);
+      line-height: 1;
+    }
+    .menu-badge {
+      margin-left: auto;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--em);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Menu Popover */
     .menu {
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      min-width: 220px;
+      min-width: 230px;
+      max-width: calc(100vw - 24px);
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -182,10 +242,10 @@
       z-index: 60;
     }
     .menu-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--muted);
       padding: 7px 10px 4px;
     }
@@ -194,11 +254,12 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 10px;
+      min-height: 40px;
+      padding: 8px 10px;
       border: none;
       background: transparent;
       border-radius: 9px;
-      font-size: 0.88rem;
+      font-size: 0.89rem;
       font-weight: 500;
       cursor: pointer;
       text-align: left;
@@ -207,17 +268,286 @@
     .menu-item.danger { color: var(--em); }
     .menu-sep { height: 1px; background: var(--line); margin: 5px 4px; }
 
-    /* Main Container */
-    .container {
-      max-width: 1140px;
+    /* ========== Featured Half-Screen Showcase ========== */
+    .featured-section {
+      background: var(--hero-bg);
+      color: #ffffff;
+      height: 46vh;
+      height: 46svh;
+      min-height: 300px;
+      max-height: 460px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 0 18px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    @media (min-width: 768px) {
+      .featured-section {
+        height: 48vh;
+        height: 48svh;
+        min-height: 370px;
+        max-height: 495px;
+        padding: 16px 0 22px;
+      }
+    }
+    .featured-head {
+      max-width: 1180px;
+      width: 100%;
       margin: 0 auto;
-      padding: 18px 16px 48px;
+      padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .featured-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .live-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65);
+      animation: pulseRing 2.2s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .featured-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .featured-count {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.68);
+      font-weight: 500;
+    }
+    .featured-ctrl {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      backdrop-filter: blur(8px);
+    }
+    .featured-ctrl:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .marquee-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+    .marquee-row {
+      width: 100%;
+      overflow: hidden;
+      padding: 8px 0;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: driftLeft var(--dur, 40s) linear infinite;
+    }
+    .marquee-row.reverse .marquee-track {
+      animation-name: driftRight;
+    }
+    .marquee-group {
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+      padding-right: 14px;
+    }
+    .featured-section:hover .marquee-track,
+    .featured-section:focus-within .marquee-track,
+    .featured-section.paused .marquee-track,
+    .featured-section.paused .f-card {
+      animation-play-state: paused !important;
     }
 
-    /* Search & Filter */
-    .search-row {
+    @keyframes driftLeft {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+    @keyframes driftRight {
+      from { transform: translate3d(-50%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translate3d(0, -4px, 0); }
+      50% { transform: translate3d(0, 4px, 0); }
+    }
+
+    /* Featured Hero Card (single row — mobile & smaller desktop sets) */
+    .f-card {
+      background: var(--hero-card);
+      border: 1px solid var(--hero-card-border);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 14px 15px;
+      width: clamp(216px, 64vw, 264px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #fff;
+      transition: background 0.16s, border-color 0.16s;
+      animation: floatBob var(--bob, 5.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      flex-shrink: 0;
+    }
+    .f-card:hover {
+      background: var(--hero-card-hover);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+    .f-card .f-avatar {
+      width: clamp(64px, 12vh, 80px);
+      height: clamp(64px, 12vh, 80px);
+      border-radius: 18px;
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.35rem;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      flex-shrink: 0;
+    }
+    .f-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    .f-rank {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .f-actions {
+      display: flex;
+      gap: 7px;
+      width: 100%;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .f-act {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .f-act:hover { background: rgba(255, 255, 255, 0.26); }
+    .f-act-wa { background: rgba(34, 197, 94, 0.3); }
+    .f-act-wa:hover { background: rgba(34, 197, 94, 0.44); }
+
+    /* Compact card for 2-row desktop showcase (8–20 featured contacts) */
+    .f-card.compact {
+      width: 280px;
+      flex-direction: row;
+      text-align: left;
+      align-items: center;
+      padding: 13px 14px;
+      gap: 12px;
+    }
+    .f-card.compact .f-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+    }
+    .f-card.compact .f-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .f-card.compact .f-phone {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.86);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .f-card.compact .f-name { font-size: 0.92rem; -webkit-line-clamp: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-stage {
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+      .marquee-row { overflow-x: auto; padding-left: 16px; }
+      .marquee-track { animation: none !important; }
+      .f-card { animation: none !important; }
+      .live-pulse { animation: none !important; }
+      .marquee-group.dup { display: none; }
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px max(14px, env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    @media (min-width: 641px) {
+      .container { padding: 20px 18px 56px; }
+    }
+
+    /* Search & Minimal Toolbar (No category selector) */
+    .search-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .search-box {
       position: relative;
-      margin-bottom: 12px;
+      flex: 1;
+      min-width: 0;
     }
     .search-icon {
       position: absolute;
@@ -238,7 +568,7 @@
       font-size: 1rem;
       box-shadow: var(--shadow);
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.14s, box-shadow 0.14s;
     }
     .search-input:focus {
       border-color: var(--accent);
@@ -246,11 +576,11 @@
     }
     .search-clear {
       position: absolute;
-      right: 8px;
+      right: 7px;
       top: 50%;
       transform: translateY(-50%);
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: none;
       background: var(--surface-soft);
@@ -260,62 +590,15 @@
       place-items: center;
     }
 
-    .toolbar {
+    .sub-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .chips {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0;
-      flex: 1;
-      min-width: 0;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      height: 34px;
-      padding: 0 13px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.14s;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .chip:hover { color: var(--text); background: var(--surface-soft); }
-    .chip.active {
-      background: var(--accent);
-      border-color: transparent;
-      color: var(--accent-text);
-    }
-    .chip.em-chip.active {
-      background: var(--em);
-      color: #fff;
-    }
-    .toolbar-right {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      flex-shrink: 0;
+      margin-bottom: 14px;
+      min-height: 32px;
     }
-    .count-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      white-space: nowrap;
-    }
+    .count-label { font-size: 0.84rem; color: var(--muted); font-weight: 500; }
     .seg-toggle {
       display: inline-flex;
       background: var(--surface-soft);
@@ -324,7 +607,7 @@
       padding: 3px;
     }
     .seg-btn {
-      width: 32px;
+      width: 34px;
       height: 28px;
       border: none;
       border-radius: 7px;
@@ -337,37 +620,41 @@
     .seg-btn.active {
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
     .slow-note {
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       color: var(--muted);
-      margin: 0 0 12px;
+      margin: 8px 0 14px;
     }
 
-    /* Contact Cards */
+    /* Normal Contact Cards */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 641px) {
+      .grid { gap: 14px; }
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 15px;
+      padding: 14px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       cursor: pointer;
       transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
       position: relative;
+      min-width: 0;
     }
     .card:hover {
-      border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+      border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
       transform: translateY(-1px);
       box-shadow: 0 8px 24px rgba(15, 32, 53, 0.08);
     }
@@ -375,33 +662,25 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding-right: 28px;
+      padding-right: 34px;
+      min-width: 0;
     }
     .avatar {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
       object-fit: cover;
       flex-shrink: 0;
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1rem;
       letter-spacing: 0.02em;
       user-select: none;
     }
-    .avatar-lg {
-      width: 82px;
-      height: 82px;
-      border-radius: 20px;
-      font-size: 1.55rem;
-    }
-    .avatar-sm {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-    }
+    .avatar-lg { width: 82px; height: 82px; border-radius: 20px; font-size: 1.55rem; }
+    .avatar-sm { width: 38px; height: 38px; border-radius: 10px; font-size: 0.82rem; }
+
     .tone-0 { background: #dbeafe; color: #1e3a8a; }
     .tone-1 { background: #ccfbf1; color: #115e59; }
     .tone-2 { background: #fef3c7; color: #92400e; }
@@ -418,23 +697,29 @@
     .card-info { min-width: 0; flex: 1; }
     .card-name {
       margin: 0;
-      font-size: 1rem;
+      font-size: 0.99rem;
       font-weight: 700;
       letter-spacing: -0.01em;
-      white-space: nowrap;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
     .card-role {
       font-size: 0.83rem;
       color: var(--muted);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       display: flex;
       align-items: center;
       gap: 6px;
+      overflow: hidden;
+    }
+    .card-role span.txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .em-dot {
       display: inline-block;
@@ -444,7 +729,7 @@
       background: var(--em);
       flex-shrink: 0;
     }
-    .em-pill {
+    .badge-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -452,32 +737,44 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      background: var(--em-soft);
-      color: var(--em);
-      border: 1px solid var(--em-line);
-    }
-    .wing-pill {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
     }
+    .badge-pill.em { background: var(--em-soft); color: var(--em); border: 1px solid var(--em-line); }
+    .badge-pill.feat { background: #fef3c7; color: #92400e; }
+    [data-theme="dark"] .badge-pill.feat { background: rgba(251, 191, 36, 0.16); color: #fcd34d; }
+
     .card-subline {
       font-size: 0.82rem;
       color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .card-subline .org {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .more-nums {
+      flex-shrink: 0;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      white-space: nowrap;
     }
     .star-btn {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 32px;
-      height: 32px;
+      top: 9px;
+      right: 8px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -492,29 +789,32 @@
     .card-actions {
       display: flex;
       gap: 7px;
-      padding-top: 2px;
       border-top: 1px solid var(--line);
       padding-top: 10px;
+      margin-top: auto;
     }
     .act {
       flex: 1;
-      height: 36px;
-      border-radius: 9px;
+      min-width: 0;
+      min-height: 40px;
+      border-radius: 10px;
       background: var(--surface-soft);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: background 0.12s;
+      padding: 0 8px;
+      transition: filter 0.12s;
+      white-space: nowrap;
     }
     .act:hover { filter: brightness(0.95); }
     .act-call { background: var(--accent-soft); color: var(--accent); }
     .act-wa { background: var(--wa-soft); color: var(--wa); }
 
-    /* Table View */
+    /* Desktop List View */
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -524,10 +824,10 @@
     }
     table { width: 100%; border-collapse: collapse; min-width: 680px; }
     th {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--muted);
       text-align: left;
       padding: 12px 14px;
@@ -544,6 +844,31 @@
     tbody tr:hover { background: var(--surface-soft); }
     tbody tr:last-child td { border-bottom: none; }
     .td-person { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+    /* Floating Action Button (Mobile) */
+    .fab {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 35;
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(15, 76, 129, 0.36);
+      cursor: pointer;
+    }
+    .fab:active { transform: scale(0.97); }
+    @media (min-width: 641px) {
+      .fab { display: none; }
+    }
 
     /* Skeleton & States */
     .skel {
@@ -567,76 +892,118 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 40px 20px;
+      padding: 36px 20px;
       text-align: center;
       max-width: 440px;
-      margin: 24px auto;
+      margin: 18px auto;
     }
     .state-box h3 { margin: 0 0 6px; font-size: 1.05rem; }
     .state-box p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
 
-    /* Dialogs / Sheets */
+    /* Dialogs / Bottom Sheets */
     dialog {
       border: 1px solid var(--line);
       border-radius: 20px;
       background: var(--surface);
       color: var(--text);
-      width: min(500px, calc(100vw - 24px));
-      max-height: 90vh;
+      width: min(520px, calc(100vw - 24px));
+      max-height: 88dvh;
       padding: 0;
       box-shadow: var(--shadow-lg);
       overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+      animation: pop 0.16s ease-out;
+    }
+    dialog > form {
+      display: flex;
+      flex-direction: column;
+      max-height: inherit;
+      min-height: 0;
+      width: 100%;
     }
     dialog::backdrop {
-      background: rgba(8, 16, 28, 0.55);
+      background: rgba(8, 16, 28, 0.56);
       backdrop-filter: blur(3px);
     }
-    dialog[open] { animation: pop 0.16s ease-out; }
     @keyframes pop {
-      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .dlg-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 20px;
+      gap: 10px;
+      padding: 15px 18px;
       border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
     }
     .dlg-head h3 { margin: 0; font-size: 1.05rem; }
     .dlg-body {
-      padding: 18px 20px;
+      padding: 16px 18px;
       overflow-y: auto;
-      max-height: calc(90vh - 130px);
+      flex: 1;
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
     }
     .dlg-foot {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
-      padding: 14px 20px;
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--line);
       background: var(--surface-soft);
+      flex-shrink: 0;
     }
 
-    /* Detail Sheet */
+    /* Contact Detail Sheet */
     .detail-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 8px;
-      padding-bottom: 16px;
+      padding-bottom: 15px;
       border-bottom: 1px solid var(--line);
       margin-bottom: 14px;
     }
-    .detail-hero h2 { margin: 2px 0 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+    .detail-hero h2 {
+      margin: 2px 0 0;
+      font-size: clamp(1.15rem, 4vw, 1.35rem);
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
     .detail-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .detail-actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
       margin-bottom: 16px;
     }
+    .section-cap {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+    .phone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .phone-row-btns { display: flex; gap: 6px; flex-shrink: 0; }
     .d-row {
       display: flex;
       align-items: center;
@@ -647,21 +1014,23 @@
     }
     .d-row:last-child { border-bottom: none; }
     .d-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
-    .d-val { font-size: 0.94rem; word-break: break-word; }
+    .d-val { font-size: 0.94rem; overflow-wrap: anywhere; }
 
     /* Forms */
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
     .input, .select, .textarea {
       width: 100%;
+      min-height: 44px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--line);
       background: var(--surface);
-      font-size: 1rem;
+      font-size: 16px;
       outline: none;
       transition: border-color 0.14s, box-shadow 0.14s;
     }
+    .textarea { min-height: 70px; resize: vertical; }
     .input:focus, .select:focus, .textarea:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-soft);
@@ -670,7 +1039,7 @@
     .photo-picker {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       padding: 12px;
       background: var(--surface-soft);
       border-radius: 14px;
@@ -685,15 +1054,83 @@
       font-size: 0.86rem;
       margin-bottom: 12px;
     }
+    .info-banner {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
     .check-row {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 0.9rem;
+      gap: 10px;
+      font-size: 0.92rem;
       cursor: pointer;
-      padding: 4px 0;
+      padding: 6px 0;
     }
-    .check-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+
+    /* Dynamic Multi-Phone Editor */
+    .phone-editor-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .phone-editor-row {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+      background: var(--surface-soft);
+      padding: 8px;
+      border-radius: 11px;
+    }
+    .phone-editor-row .select,
+    .phone-editor-row .input { min-height: 40px; padding: 7px 9px; font-size: 16px; }
+    .phone-row-meta {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .wa-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+    .wa-check input { width: 16px; height: 16px; accent-color: var(--wa); }
+
+    /* Approvals & Featured Manager */
+    .req-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .req-card:last-child { margin-bottom: 0; }
+    .req-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .req-diff {
+      font-size: 0.84rem;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin: 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .diff-old { color: var(--em); text-decoration: line-through; opacity: 0.85; overflow-wrap: anywhere; }
+    .diff-new { color: var(--ok); font-weight: 600; overflow-wrap: anywhere; }
+    .req-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    .feat-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .feat-pick-row:last-child { border-bottom: none; }
+    .feat-pick-row input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+
     .preview-box {
       background: var(--surface-soft);
       border: 1px solid var(--line);
@@ -702,11 +1139,7 @@
       font-size: 0.86rem;
       margin-top: 10px;
     }
-    .log-item {
-      padding: 10px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 0.88rem;
-    }
+    .log-item { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
     .log-item:last-child { border-bottom: none; }
     .log-time { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
@@ -714,46 +1147,58 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: max(20px, env(safe-area-inset-bottom));
+      bottom: max(22px, env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(16px);
       background: #102136;
       color: #ffffff;
-      padding: 10px 18px;
+      padding: 11px 18px;
       border-radius: 999px;
       font-size: 0.88rem;
       font-weight: 500;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s, transform 0.18s;
-      z-index: 100;
-      white-space: nowrap;
-      max-width: calc(100vw - 32px);
-      overflow: hidden;
-      text-overflow: ellipsis;
+      z-index: 120;
+      text-align: center;
+      max-width: calc(100vw - 28px);
     }
     [data-theme="dark"] .toast { background: #f1f5f9; color: #0c1320; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Responsive Mobile Adjustments */
     @media (max-width: 640px) {
       .brand-sub { display: none; }
       .seg-toggle { display: none; }
-      .hide-xs { display: none; }
+      .hide-xs { display: none !important; }
       .form-2 { grid-template-columns: 1fr; gap: 0; }
+      .phone-editor-row { grid-template-columns: 96px minmax(0, 1fr); }
       dialog {
         width: 100vw;
         max-width: 100vw;
+        max-height: 90dvh;
         margin: auto 0 0 0;
-        border-radius: 20px 20px 0 0;
+        border-radius: 22px 22px 0 0;
         border-bottom: none;
+        border-left: none;
+        border-right: none;
       }
-      .dlg-body { max-height: 76vh; }
-      .grid { grid-template-columns: 1fr; }
+      .dlg-foot .btn { flex: 1; }
+      .toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-width: 360px) {
+      .topbar-inner { padding: 8px 10px; gap: 6px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .btn-icon { width: 36px; min-height: 36px; }
+      .phone-row { flex-direction: column; align-items: stretch; }
+      .phone-row-btns { justify-content: flex-start; }
     }
 
     @media print {
-      .topbar, .search-row, .toolbar, .card-actions, .star-btn, .toast, dialog { display: none !important; }
+      .topbar, .featured-section, .search-toolbar, .sub-bar, .card-actions, .star-btn, .fab, .toast, dialog { display: none !important; }
       body { background: #fff; color: #000; }
+      .container { padding: 0; }
       .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .card { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
     }
@@ -761,12 +1206,12 @@
 </head>
 <body>
 
-  <!-- Top Bar -->
+  <!-- Topbar -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="5" r="2.2"/><line x1="12" y1="7.2" x2="12" y2="21"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/><path d="M5 14a7 7 0 0 0 14 0"/>
           </svg>
         </div>
@@ -778,14 +1223,21 @@
 
       <div class="top-actions">
         <button class="btn btn-icon" id="themeBtn" aria-label="Switch theme" title="Switch theme"></button>
-        <button class="btn btn-primary hidden" id="addBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>Add</span>
+
+        <button class="btn btn-primary hide-xs" id="desktopPrimaryBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="desktopPrimaryLabel">Suggest contact</span>
         </button>
-        <button class="btn" id="adminBtn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <span class="hide-xs">Admin</span>
+
+        <button class="btn btn-icon hidden" id="approvalsTopBtn" aria-label="Pending approvals" title="Pending approvals">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="notif-badge hidden" id="pendingBadgeTop">0</span>
         </button>
+
+        <button class="btn btn-icon" id="adminBtn" aria-label="Admin sign in" title="Admin sign in">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+
         <button class="btn btn-icon" id="menuBtn" aria-label="More options" title="More options">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
         </button>
@@ -793,6 +1245,11 @@
         <div class="menu hidden" id="dropdownMenu" role="menu">
           <div id="adminMenuGroup" class="hidden">
             <div class="menu-label">Manage</div>
+            <button class="menu-item" data-menu="approvals">
+              <span>Pending approvals</span>
+              <span class="menu-badge hidden" id="pendingBadgeMenu">0</span>
+            </button>
+            <button class="menu-item" data-menu="featured">Manage featured</button>
             <button class="menu-item" data-menu="import">Import contacts</button>
             <button class="menu-item" data-menu="audit">Recent changes</button>
             <div class="menu-sep"></div>
@@ -811,45 +1268,54 @@
     </div>
   </header>
 
+  <!-- Featured Half-Screen Continuously Hovering Showcase -->
+  <section class="featured-section hidden" id="featuredSection" aria-label="Featured contacts">
+    <div class="featured-head">
+      <div class="featured-title-wrap">
+        <span class="live-pulse" aria-hidden="true"></span>
+        <span class="featured-label">Featured</span>
+        <span class="featured-count" id="featuredCountLabel"></span>
+      </div>
+      <button class="featured-ctrl" id="featuredPauseBtn" type="button" aria-label="Pause motion" title="Pause motion"></button>
+    </div>
+    <div class="marquee-stage" id="marqueeStage"></div>
+  </section>
+
+  <!-- Normal Directory Below -->
   <main class="container">
-    <!-- Search -->
-    <div class="search-row">
-      <span class="search-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
-      </span>
-      <input class="search-input" id="searchInput" type="search" placeholder="Search name, wing, ID, ship, or phone..." autocomplete="off" />
-      <button class="search-clear hidden" id="clearSearchBtn" type="button" aria-label="Clear search">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-      </button>
+    <div class="search-toolbar">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        </span>
+        <input class="search-input" id="searchInput" type="search" placeholder="Search name, role, ID, or phone number..." autocomplete="off" />
+        <button class="search-clear hidden" id="clearSearchBtn" type="button" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
     </div>
 
-    <!-- Filters & View Switch -->
-    <div class="toolbar">
-      <div class="chips" id="filterStrip" aria-label="Filter contacts"></div>
-      <div class="toolbar-right">
-        <span class="count-label" id="contactCount"></span>
-        <div class="seg-toggle" role="group" aria-label="Layout">
-          <button class="seg-btn active" id="cardViewBtn" title="Cards" aria-label="Card view">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
-          </button>
-          <button class="seg-btn" id="listViewBtn" title="List" aria-label="List view">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-          </button>
-        </div>
+    <div class="sub-bar">
+      <span class="count-label" id="contactCount"></span>
+      <div class="seg-toggle" role="group" aria-label="Layout">
+        <button class="seg-btn active" id="cardViewBtn" title="Cards" aria-label="Card view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+        </button>
+        <button class="seg-btn" id="listViewBtn" title="List" aria-label="List view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
       </div>
     </div>
 
     <p class="slow-note hidden" id="slowNote">Just a moment, loading contacts…</p>
 
-    <!-- Cards / Skeletons / List / States -->
     <div id="cardsGrid" class="grid"></div>
     <div id="tableWrap" class="table-wrap hidden">
       <table>
         <thead>
           <tr>
             <th>Name</th>
-            <th>Wing</th>
-            <th>ID</th>
+            <th>Role</th>
             <th>Organization / City</th>
             <th>Phone</th>
           </tr>
@@ -860,18 +1326,26 @@
     <div id="stateBox" class="state-box hidden"></div>
   </main>
 
+  <!-- Mobile Floating Action Button -->
+  <button class="fab" id="mobileFab" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span id="mobileFabLabel">Suggest</span>
+  </button>
+
   <!-- Contact Detail Sheet -->
   <dialog id="detailDialog">
     <div class="dlg-head">
       <h3 style="font-size:0.95rem;color:var(--muted);font-weight:600;">Contact</h3>
-      <button class="btn btn-icon btn-sm" data-close="detailDialog" aria-label="Close">
+      <button class="btn btn-icon btn-sm" type="button" data-close="detailDialog" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
       </button>
     </div>
     <div class="dlg-body" id="detailBody"></div>
-    <div class="dlg-foot hidden" id="detailAdminFoot">
-      <button class="btn btn-soft-danger" id="detailDeleteBtn">Delete</button>
-      <button class="btn btn-primary" id="detailEditBtn">Edit contact</button>
+    <div class="dlg-foot" id="detailFoot">
+      <button class="btn hidden" id="detailSuggestEditBtn" type="button">Suggest edit</button>
+      <button class="btn hidden" id="detailFeatureBtn" type="button">Feature</button>
+      <button class="btn btn-soft-danger hidden" id="detailDeleteBtn" type="button">Delete</button>
+      <button class="btn btn-primary hidden" id="detailEditBtn" type="button">Edit</button>
     </div>
   </dialog>
 
@@ -893,8 +1367,8 @@
         <div class="field" style="margin-bottom:0;">
           <label for="loginPass">Password</label>
           <div style="position:relative;">
-            <input class="input" id="loginPass" name="password" type="password" autocomplete="current-password" required style="padding-right:46px;" />
-            <button type="button" id="togglePassBtn" aria-label="Show password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);padding:6px;cursor:pointer;">Show</button>
+            <input class="input" id="loginPass" name="password" type="password" autocomplete="current-password" required style="padding-right:54px;" />
+            <button type="button" id="togglePassBtn" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);padding:8px;cursor:pointer;font-size:0.86rem;font-weight:600;">Show</button>
           </div>
         </div>
       </div>
@@ -905,7 +1379,7 @@
     </form>
   </dialog>
 
-  <!-- Add / Edit Contact -->
+  <!-- Add / Edit / Suggest Contact Form (No category selector) -->
   <dialog id="contactDialog">
     <form id="contactForm">
       <div class="dlg-head">
@@ -915,6 +1389,9 @@
         </button>
       </div>
       <div class="dlg-body">
+        <div id="suggestBanner" class="info-banner hidden">
+          Your submission will be reviewed by an admin before appearing in the directory.
+        </div>
         <div id="contactError" class="form-err hidden"></div>
         <input type="hidden" name="id" />
 
@@ -930,9 +1407,9 @@
               <button type="button" class="btn btn-sm hidden" id="removePhotoBtn">Remove</button>
             </div>
             <div id="urlRow" class="hidden">
-              <input type="url" class="input" id="photoUrlInput" placeholder="https://example.com/photo.jpg" style="padding:7px 10px;font-size:0.88rem;" />
+              <input type="url" class="input" id="photoUrlInput" placeholder="https://example.com/photo.jpg" style="min-height:38px;padding:6px 10px;" />
             </div>
-            <span style="font-size:0.76rem;color:var(--muted);">Optional photo for this card.</span>
+            <span style="font-size:0.76rem;color:var(--muted);">Optional photo card</span>
           </div>
         </div>
 
@@ -940,63 +1417,111 @@
           <label for="fName">Full name *</label>
           <input class="input" id="fName" name="name" required />
         </div>
+
         <div class="form-2">
-          <div class="field">
-            <label for="fWing">Wing</label>
-            <input class="input" id="fWing" name="wing" list="wingList" placeholder="Deck, Engine..." />
-            <datalist id="wingList">
-              <option value="Deck"></option>
-              <option value="Engine"></option>
-              <option value="Faculty"></option>
-              <option value="Admin"></option>
-              <option value="Medical"></option>
-            </datalist>
-          </div>
           <div class="field">
             <label for="fRank">Rank or role</label>
-            <input class="input" id="fRank" name="rank" placeholder="Senior Cadet" />
-          </div>
-        </div>
-        <div class="form-2">
-          <div class="field">
-            <label for="fPhone">Phone</label>
-            <input class="input" id="fPhone" name="phone" type="tel" placeholder="+880..." />
+            <input class="input" id="fRank" name="rank" placeholder="Senior Cadet, Instructor..." />
           </div>
           <div class="field">
-            <label for="fWa">WhatsApp</label>
-            <input class="input" id="fWa" name="whatsapp" type="tel" placeholder="Same as phone if blank" />
+            <label for="fCadetNo">Cadet / ID number</label>
+            <input class="input" id="fCadetNo" name="cadetNo" placeholder="Optional" />
           </div>
         </div>
+
+        <!-- Multiple Phone Numbers -->
+        <div class="field">
+          <label>Phone numbers</label>
+          <div class="phone-editor-list" id="phoneEditorList"></div>
+          <button type="button" class="btn btn-sm" id="addPhoneRowBtn" style="align-self:flex-start;">+ Add another number</button>
+        </div>
+
         <div class="field">
           <label for="fEmail">Email</label>
           <input class="input" id="fEmail" name="email" type="email" placeholder="name@example.com" />
         </div>
+
         <div class="form-2">
           <div class="field">
-            <label for="fCadetNo">Cadet / ID number</label>
-            <input class="input" id="fCadetNo" name="cadetNo" placeholder="BMAR-06-..." />
+            <label for="fOrg">Ship / Organization</label>
+            <input class="input" id="fOrg" name="vesselOrCompany" placeholder="Academy or company" />
           </div>
           <div class="field">
             <label for="fCity">Port / City</label>
             <input class="input" id="fCity" name="portCity" placeholder="Rangpur" />
           </div>
         </div>
-        <div class="field">
-          <label for="fOrg">Ship / Organization</label>
-          <input class="input" id="fOrg" name="vesselOrCompany" placeholder="Company or academy wing" />
-        </div>
+
         <div class="field">
           <label for="fNotes">Notes</label>
-          <textarea class="textarea" id="fNotes" name="notes" rows="2" placeholder="Optional details"></textarea>
+          <textarea class="textarea" id="fNotes" name="notes" rows="2" placeholder="Optional details or address"></textarea>
         </div>
-        <label class="check-row">
-          <input type="checkbox" name="isEmergency" />
-          <span>Mark as emergency contact</span>
-        </label>
+
+        <!-- Public Submitter Details (shown only in Suggest mode) -->
+        <div id="submitterFields" class="hidden">
+          <div style="height:1px;background:var(--line);margin:14px 0;"></div>
+          <div class="form-2">
+            <div class="field">
+              <label for="fSubBy">Your name (optional)</label>
+              <input class="input" id="fSubBy" name="submittedBy" placeholder="Who is submitting?" />
+            </div>
+            <div class="field">
+              <label for="fSubNote">Note for admin (optional)</label>
+              <input class="input" id="fSubNote" name="submitterNote" placeholder="Reason for update" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Flags (hidden from regular users) -->
+        <div id="adminFlagsBox" class="hidden">
+          <div style="height:1px;background:var(--line);margin:12px 0 8px;"></div>
+          <label class="check-row">
+            <input type="checkbox" name="isFeatured" id="fFeatured" />
+            <span id="fFeaturedLabel">Show in featured showcase</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" name="isEmergency" id="fEmergency" />
+            <span>Mark as emergency contact</span>
+          </label>
+        </div>
       </div>
       <div class="dlg-foot">
         <button class="btn" type="button" data-close="contactDialog">Cancel</button>
         <button class="btn btn-primary" type="submit" id="saveContactBtn">Save contact</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Admin Approvals Dialog -->
+  <dialog id="approvalsDialog">
+    <div class="dlg-head">
+      <h3>Pending approvals</h3>
+      <button class="btn btn-icon btn-sm" type="button" data-close="approvalsDialog" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dlg-body" id="approvalsList"></div>
+  </dialog>
+
+  <!-- Admin Manage Featured Dialog -->
+  <dialog id="featuredDialog">
+    <form id="featuredForm">
+      <div class="dlg-head">
+        <div>
+          <h3>Featured contacts</h3>
+          <div style="font-size:0.78rem;color:var(--muted);" id="featPickerCount">Select 5–20 contacts</div>
+        </div>
+        <button class="btn btn-icon btn-sm" type="button" data-close="featuredDialog" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="dlg-body">
+        <input class="input" id="featSearch" type="search" placeholder="Find contact..." style="margin-bottom:10px;min-height:40px;" />
+        <div id="featuredChecklist"></div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" type="button" data-close="featuredDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="saveFeaturedBtn">Save featured</button>
       </div>
     </form>
   </dialog>
@@ -1044,14 +1569,14 @@
   <dialog id="auditDialog">
     <div class="dlg-head">
       <h3>Recent changes</h3>
-      <button class="btn btn-icon btn-sm" data-close="auditDialog" aria-label="Close">
+      <button class="btn btn-icon btn-sm" type="button" data-close="auditDialog" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
       </button>
     </div>
     <div class="dlg-body" id="auditList"></div>
   </dialog>
 
-  <!-- Confirmation Dialog -->
+  <!-- Confirm Modal -->
   <dialog id="confirmDialog" style="width:min(380px, calc(100vw - 28px));">
     <div class="dlg-head">
       <h3 id="confirmTitle">Confirm</h3>
@@ -1073,59 +1598,66 @@
 
       const TOKEN_KEY = 'bmar_admin_token';
       const FAV_KEY = 'bmar_saved_ids';
-      const CACHE_KEY = 'bmar_contacts_cache_v2';
+      const CACHE_KEY = 'bmar_contacts_cache_v3';
       const THEME_KEY = 'bmar_theme';
-      const CSV_FIELDS = ['name', 'wing', 'rank', 'cadetNo', 'phone', 'whatsapp', 'email', 'vesselOrCompany', 'portCity', 'notes', 'isEmergency'];
+      const MAX_FEATURED = 20;
+      const MAX_PHONES = 10;
+      const CSV_FIELDS = ['name', 'wing', 'rank', 'cadetNo', 'phone', 'whatsapp', 'extraPhones', 'email', 'vesselOrCompany', 'portCity', 'notes', 'isEmergency', 'isFeatured'];
+      const PHONE_LABELS = ['Mobile', 'Office', 'Home', 'Personal', 'WhatsApp', 'Other'];
 
       let contacts = [];
       let pendingImport = [];
+      let pendingRequests = [];
+      let pendingCount = 0;
       let currentPhotoData = '';
-      let activeFilter = 'ALL'; // 'ALL' | 'EM' | 'SAVED' | wing name
+      let phoneRowsState = [];
+      let formMode = 'admin'; // 'admin' | 'suggest-add' | 'suggest-edit'
+      let approvingRequestId = null;
+      let featuredPaused = false;
+      let featuredSelected = new Set();
       let listMode = false;
       let activeDetailId = null;
       let toastTimer = null;
       let confirmResolver = null;
       let isLoading = false;
 
-      // Safe storage wrappers
-      function storeGet(store, key, fallback = '') {
-        try { return store.getItem(key) ?? fallback; } catch { return fallback; }
-      }
-      function storeSet(store, key, val) {
-        try { store.setItem(key, val); } catch { /* ignore */ }
-      }
-      function storeDel(store, key) {
-        try { store.removeItem(key); } catch { /* ignore */ }
-      }
+      // Safe storage
+      const storeGet = (store, key, fb = '') => { try { return store.getItem(key) ?? fb; } catch { return fb; } };
+      const storeSet = (store, key, val) => { try { store.setItem(key, val); } catch { /* ignore */ } };
+      const storeDel = (store, key) => { try { store.removeItem(key); } catch { /* ignore */ } };
 
       const getToken = () => storeGet(sessionStorage, TOKEN_KEY, '');
       const isAdmin = () => Boolean(getToken());
       const authHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` });
 
-      function getFavs() {
+      const getFavs = () => {
         try {
-          const parsed = JSON.parse(storeGet(localStorage, FAV_KEY, '[]'));
-          return new Set(Array.isArray(parsed) ? parsed : []);
+          const arr = JSON.parse(storeGet(localStorage, FAV_KEY, '[]'));
+          return new Set(Array.isArray(arr) ? arr : []);
         } catch {
           return new Set();
         }
-      }
-      function saveFavs(set) {
-        storeSet(localStorage, FAV_KEY, JSON.stringify([...set]));
-      }
+      };
+      const saveFavs = (set) => storeSet(localStorage, FAV_KEY, JSON.stringify([...set]));
 
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
-
+      const onlyDigits = (s) => String(s || '').replace(/\D/g, '');
+      const safeTel = (p) => String(p || '').replace(/[^\d+]/g, '');
+      const waHref = (n) => {
+        const d = onlyDigits(n);
+        return d ? `https://wa.me/${d}` : '';
+      };
       const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('') || '?';
 
-      function toneIndex(contact) {
-        const key = (contact.wing || contact.name || '').toLowerCase();
-        if (key.includes('deck')) return 0;
-        if (key.includes('engine')) return 1;
-        if (key.includes('faculty')) return 2;
-        if (key.includes('admin')) return 3;
+      function toneIndex(c) {
+        const key = (c.wing || c.name || '').toLowerCase();
+        if (key.includes('command')) return 0;
+        if (key.includes('nautical') || key.includes('deck')) return 0;
+        if (key.includes('engine') || key.includes('develop')) return 1;
+        if (key.includes('education') || key.includes('faculty')) return 2;
+        if (key.includes('adjutant') || key.includes('admin')) return 3;
         if (key.includes('medical')) return 4;
         let sum = 0;
         for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
@@ -1140,11 +1672,26 @@
         return '';
       }
 
-      const safeTel = (p) => String(p || '').replace(/[^\d+]/g, '');
-      const waHref = (n) => {
-        const digits = String(n || '').replace(/\D/g, '');
-        return digits ? `https://wa.me/${digits}` : '';
-      };
+      // Normalize phones array from any contact object (new or legacy)
+      function getPhones(c) {
+        if (Array.isArray(c?.phones) && c.phones.length > 0) {
+          return c.phones.filter((p) => p && String(p.number || '').trim()).map((p) => ({
+            label: p.label || 'Mobile',
+            number: String(p.number).trim(),
+            hasWhatsApp: Boolean(p.hasWhatsApp)
+          }));
+        }
+        const out = [];
+        const p = String(c?.phone || '').trim();
+        const w = String(c?.whatsapp || '').trim();
+        if (p) out.push({ label: 'Mobile', number: p, hasWhatsApp: Boolean(w && onlyDigits(w) === onlyDigits(p)) });
+        if (w && onlyDigits(w) !== onlyDigits(p)) out.push({ label: 'WhatsApp', number: w, hasWhatsApp: true });
+        return out;
+      }
+
+      function formatPhonesSummary(phones) {
+        return (phones || []).map((p) => `${p.label}: ${p.number}${p.hasWhatsApp ? ' (WhatsApp)' : ''}`).join(', ');
+      }
 
       function avatarMarkup(c, extraClass = '') {
         const photo = safePhotoUrl(c.photoData);
@@ -1156,12 +1703,13 @@
         return `<div class="avatar ${extraClass} tone-${tone}">${init}</div>`;
       }
 
-      // Swap broken images back to initials automatically
       document.addEventListener('error', (e) => {
         const img = e.target;
         if (img && img.tagName === 'IMG' && img.dataset && img.dataset.initials) {
           const div = document.createElement('div');
-          div.className = `avatar ${img.dataset.cls || ''} tone-${img.dataset.tone || 0}`;
+          div.className = img.dataset.cls === 'f-avatar'
+            ? `f-avatar tone-${img.dataset.tone || 0}`
+            : `avatar ${img.dataset.cls || ''} tone-${img.dataset.tone || 0}`;
           div.textContent = img.dataset.initials;
           img.replaceWith(div);
         }
@@ -1170,34 +1718,49 @@
       // Theme
       const sunIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
       const moonIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+      const pauseIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+      const playIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5L7 4.5z"/></svg>';
 
       function applyTheme(mode) {
         if (mode === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
           $('themeBtn').innerHTML = sunIcon;
+          $('themeMeta').setAttribute('content', '#0b1220');
         } else {
           document.documentElement.removeAttribute('data-theme');
           $('themeBtn').innerHTML = moonIcon;
+          $('themeMeta').setAttribute('content', '#0f4c81');
         }
         storeSet(localStorage, THEME_KEY, mode);
       }
 
       applyTheme(storeGet(localStorage, THEME_KEY, 'light'));
       $('themeBtn').onclick = () => {
-        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
       };
 
-      // Toast
+      // Pause/Play featured showcase
+      function syncPauseBtn() {
+        $('featuredSection').classList.toggle('paused', featuredPaused);
+        $('featuredPauseBtn').innerHTML = featuredPaused ? playIcon : pauseIcon;
+        $('featuredPauseBtn').setAttribute('aria-label', featuredPaused ? 'Resume motion' : 'Pause motion');
+        $('featuredPauseBtn').title = featuredPaused ? 'Resume motion' : 'Pause motion';
+      }
+      syncPauseBtn();
+      $('featuredPauseBtn').onclick = () => {
+        featuredPaused = !featuredPaused;
+        syncPauseBtn();
+      };
+
+      // Toast & Confirm
       function toast(msg) {
         const el = $('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
       }
 
-      // Confirmation modal
       function askConfirm(title, message, okText = 'Confirm', danger = true) {
         $('confirmTitle').textContent = title;
         $('confirmMessage').textContent = message;
@@ -1210,7 +1773,6 @@
       $('confirmCancelBtn').onclick = () => { $('confirmDialog').close(); if (confirmResolver) confirmResolver(false); confirmResolver = null; };
       $('confirmDialog').addEventListener('cancel', () => { if (confirmResolver) confirmResolver(false); confirmResolver = null; });
 
-      // Close modal helpers
       document.querySelectorAll('[data-close]').forEach((btn) => {
         btn.addEventListener('click', () => $(btn.dataset.close).close());
       });
@@ -1221,42 +1783,160 @@
       });
 
       // Dropdown menu
-      function closeMenu() { $('dropdownMenu').classList.add('hidden'); }
-      $('menuBtn').onclick = (e) => {
-        e.stopPropagation();
-        $('dropdownMenu').classList.toggle('hidden');
-      };
+      const closeMenu = () => $('dropdownMenu').classList.add('hidden');
+      $('menuBtn').onclick = (e) => { e.stopPropagation(); $('dropdownMenu').classList.toggle('hidden'); };
       document.addEventListener('click', (e) => {
         if (!$('dropdownMenu').contains(e.target) && e.target !== $('menuBtn')) closeMenu();
       });
 
+      function updatePendingBadges() {
+        const show = isAdmin() && pendingCount > 0;
+        const txt = pendingCount > 99 ? '99+' : String(pendingCount);
+        $('pendingBadgeTop').textContent = txt;
+        $('pendingBadgeMenu').textContent = txt;
+        $('pendingBadgeTop').classList.toggle('hidden', !show);
+        $('pendingBadgeMenu').classList.toggle('hidden', !show);
+      }
+
+      async function refreshPendingCount() {
+        if (!isAdmin()) {
+          pendingCount = 0;
+          updatePendingBadges();
+          return;
+        }
+        try {
+          const res = await fetch('/api/requests/count', { headers: authHeaders() });
+          if (res.ok) {
+            const out = await res.json();
+            pendingCount = Number(out.count || 0);
+            updatePendingBadges();
+          }
+        } catch { /* ignore */ }
+      }
+
       function syncAdminUI() {
         const admin = isAdmin();
         $('adminBtn').classList.toggle('hidden', admin);
-        $('addBtn').classList.toggle('hidden', !admin);
+        $('approvalsTopBtn').classList.toggle('hidden', !admin);
         $('adminMenuGroup').classList.toggle('hidden', !admin);
         $('logoutGroup').classList.toggle('hidden', !admin);
+        $('desktopPrimaryLabel').textContent = admin ? 'Add contact' : 'Suggest contact';
+        $('mobileFabLabel').textContent = admin ? 'Add' : 'Suggest';
+        updatePendingBadges();
       }
 
       function handleUnauthorized() {
         storeDel(sessionStorage, TOKEN_KEY);
+        pendingCount = 0;
         syncAdminUI();
         render();
-        toast('Please sign in again to save changes');
+        toast('Please sign in again to manage changes');
         openLogin();
       }
 
-      // Filters & rendering
+      // Featured showcase builder
+      function buildFeaturedCard(c, compact, idx) {
+        const phones = getPhones(c);
+        const primary = phones[0]?.number || '';
+        const waNum = phones.find((p) => p.hasWhatsApp)?.number || '';
+        const photo = safePhotoUrl(c.photoData);
+        const init = esc(initials(c.name));
+        const tone = toneIndex(c);
+        const avatar = photo
+          ? `<img class="f-avatar" src="${esc(photo)}" alt="${esc(c.name)}" loading="lazy" data-initials="${init}" data-tone="${tone}" data-cls="f-avatar" />`
+          : `<div class="f-avatar tone-${tone}">${init}</div>`;
+        const bob = (4.6 + (idx % 5) * 0.45).toFixed(2);
+        const delay = (-((idx * 0.9) % 4.5)).toFixed(2);
+        const rankText = c.rank || c.vesselOrCompany || c.wing || '';
+
+        if (compact) {
+          return `
+            <article class="f-card compact" data-open="${esc(c.id)}" style="--bob:${bob}s;--delay:${delay}s;" tabindex="0" role="button" aria-label="${esc(c.name)}">
+              ${avatar}
+              <div class="f-meta">
+                <div class="f-name">${esc(c.name)}</div>
+                ${rankText ? `<div class="f-rank">${esc(rankText)}</div>` : ''}
+                ${primary ? `<div class="f-phone">${esc(primary)}${phones.length > 1 ? ` +${phones.length - 1}` : ''}</div>` : ''}
+              </div>
+            </article>
+          `;
+        }
+
+        const acts = [];
+        if (primary) acts.push(`<a class="f-act" href="tel:${esc(safeTel(primary))}" data-stop="1">Call</a>`);
+        if (waNum) acts.push(`<a class="f-act f-act-wa" href="${esc(waHref(waNum))}" target="_blank" rel="noopener" data-stop="1">WhatsApp</a>`);
+
+        return `
+          <article class="f-card" data-open="${esc(c.id)}" style="--bob:${bob}s;--delay:${delay}s;" tabindex="0" role="button" aria-label="${esc(c.name)}">
+            ${avatar}
+            <div class="f-name">${esc(c.name)}</div>
+            ${rankText ? `<div class="f-rank">${esc(rankText)}</div>` : ''}
+            ${acts.length ? `<div class="f-actions">${acts.join('')}</div>` : ''}
+          </article>
+        `;
+      }
+
+      function repeatToFill(list, minCards) {
+        const out = [];
+        if (!list.length) return out;
+        while (out.length < minCards) {
+          out.push(...list);
+        }
+        return out;
+      }
+
+      function renderFeatured() {
+        const q = $('searchInput').value.trim();
+        const featured = contacts.filter((c) => c.isFeatured).slice(0, MAX_FEATURED);
+        if (featured.length === 0 || q.length > 0) {
+          $('featuredSection').classList.add('hidden');
+          return;
+        }
+        $('featuredSection').classList.remove('hidden');
+        $('featuredCountLabel').textContent = `${featured.length}`;
+
+        const useTwoRows = window.innerWidth >= 768 && featured.length >= 8;
+        const makeRow = (items, compact, reverse) => {
+          const filled = repeatToFill(items, compact ? 8 : 6);
+          const dur = Math.max(28, filled.length * (compact ? 4.4 : 5.2)).toFixed(1);
+          const html = filled.map((c, i) => buildFeaturedCard(c, compact, i)).join('');
+          return `
+            <div class="marquee-row ${reverse ? 'reverse' : ''}">
+              <div class="marquee-track" style="--dur:${dur}s;">
+                <div class="marquee-group">${html}</div>
+                <div class="marquee-group dup" aria-hidden="true">${html}</div>
+              </div>
+            </div>
+          `;
+        };
+
+        if (useTwoRows) {
+          const half = Math.ceil(featured.length / 2);
+          $('marqueeStage').innerHTML =
+            makeRow(featured.slice(0, half), true, false) +
+            makeRow(featured.slice(half), true, true);
+        } else {
+          $('marqueeStage').innerHTML = makeRow(featured, false, false);
+        }
+      }
+
+      // Filtering (Search only — no category selector)
       function getFiltered() {
         const q = $('searchInput').value.trim().toLowerCase();
+        const qDigits = onlyDigits(q);
         const favs = getFavs();
         return contacts
           .filter((c) => {
-            if (activeFilter === 'EM' && !c.isEmergency) return false;
-            if (activeFilter === 'SAVED' && !favs.has(c.id)) return false;
-            if (!['ALL', 'EM', 'SAVED'].includes(activeFilter) && c.wing !== activeFilter) return false;
             if (!q) return true;
-            return [c.name, c.wing, c.rank, c.cadetNo, c.vesselOrCompany, c.portCity, c.phone, c.whatsapp, c.email, c.notes]
+            if (q === 'emergency' && c.isEmergency) return true;
+            if (q === 'featured' && c.isFeatured) return true;
+            const phones = getPhones(c);
+            const phoneHit = phones.some((p) => {
+              if (p.number.toLowerCase().includes(q)) return true;
+              return qDigits.length >= 3 && onlyDigits(p.number).includes(qDigits);
+            });
+            if (phoneHit) return true;
+            return [c.name, c.wing, c.rank, c.cadetNo, c.vesselOrCompany, c.portCity, c.email, c.notes]
               .some((v) => String(v || '').toLowerCase().includes(q));
           })
           .sort((a, b) => {
@@ -1268,34 +1948,8 @@
           });
       }
 
-      function renderFilters() {
-        const wings = [...new Set(contacts.map((c) => c.wing).filter(Boolean))].sort();
-        const validSet = new Set(['ALL', 'EM', 'SAVED', ...wings]);
-        if (!validSet.has(activeFilter)) activeFilter = 'ALL';
-
-        const hasEm = contacts.some((c) => c.isEmergency);
-        const favCount = [...getFavs()].filter((id) => contacts.some((c) => c.id === id)).length;
-
-        const items = [{ key: 'ALL', label: 'All' }];
-        if (hasEm) items.push({ key: 'EM', label: 'Emergency', em: true });
-        if (favCount > 0 || activeFilter === 'SAVED') items.push({ key: 'SAVED', label: 'Saved' });
-        wings.forEach((w) => items.push({ key: w, label: w }));
-
-        $('filterStrip').innerHTML = items.map((it) => `
-          <button type="button" class="chip ${it.em ? 'em-chip' : ''} ${activeFilter === it.key ? 'active' : ''}" data-filter="${esc(it.key)}">
-            ${esc(it.label)}
-          </button>
-        `).join('');
-
-        $('filterStrip').querySelectorAll('.chip').forEach((ch) => {
-          ch.onclick = () => {
-            activeFilter = ch.dataset.filter;
-            render();
-          };
-        });
-      }
-
       function renderSkeletons() {
+        $('featuredSection').classList.add('hidden');
         $('tableWrap').classList.add('hidden');
         $('stateBox').classList.add('hidden');
         $('cardsGrid').classList.remove('hidden');
@@ -1303,7 +1957,7 @@
         $('cardsGrid').innerHTML = Array.from({ length: 6 }).map(() => `
           <div class="skel-card">
             <div style="display:flex;gap:12px;align-items:center;">
-              <div class="skel" style="width:54px;height:54px;border-radius:14px;flex-shrink:0;"></div>
+              <div class="skel" style="width:52px;height:52px;border-radius:14px;flex-shrink:0;"></div>
               <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
                 <div class="skel" style="height:16px;width:68%;"></div>
                 <div class="skel" style="height:12px;width:44%;"></div>
@@ -1311,14 +1965,15 @@
             </div>
             <div class="skel" style="height:12px;width:58%;"></div>
             <div style="display:flex;gap:7px;">
-              <div class="skel" style="height:36px;flex:1;border-radius:9px;"></div>
-              <div class="skel" style="height:36px;flex:1;border-radius:9px;"></div>
+              <div class="skel" style="height:40px;flex:1;border-radius:10px;"></div>
+              <div class="skel" style="height:40px;flex:1;border-radius:10px;"></div>
             </div>
           </div>
         `).join('');
       }
 
       function showErrorState() {
+        $('featuredSection').classList.add('hidden');
         $('cardsGrid').classList.add('hidden');
         $('tableWrap').classList.add('hidden');
         $('contactCount').textContent = '';
@@ -1333,7 +1988,7 @@
 
       function render() {
         if (isLoading && contacts.length === 0) return renderSkeletons();
-        renderFilters();
+        renderFeatured();
 
         const rows = getFiltered();
         const favs = getFavs();
@@ -1348,9 +2003,9 @@
           $('stateBox').innerHTML = `
             <h3>No contacts yet</h3>
             <p>${isAdmin() ? 'Add your first contact or import a list to get started.' : 'Contacts will appear here once added.'}</p>
-            ${isAdmin() ? '<button class="btn btn-primary" id="emptyAddBtn">Add contact</button>' : ''}
+            <button class="btn btn-primary" id="emptyAddBtn">${isAdmin() ? 'Add contact' : 'Suggest contact'}</button>
           `;
-          if ($('emptyAddBtn')) $('emptyAddBtn').onclick = () => openContactForm();
+          $('emptyAddBtn').onclick = () => isAdmin() ? openContactForm('admin') : openContactForm('suggest-add');
           return;
         }
 
@@ -1361,14 +2016,10 @@
           $('contactCount').textContent = `0 of ${contacts.length}`;
           $('stateBox').innerHTML = `
             <h3>No matches found</h3>
-            <p>Try a different name, wing, or filter.</p>
-            <button class="btn" id="resetFilterBtn">Show all contacts</button>
+            <p>Try a different name, role, or phone number.</p>
+            <button class="btn" id="resetSearchBtn">Clear search</button>
           `;
-          $('resetFilterBtn').onclick = () => {
-            $('searchInput').value = '';
-            activeFilter = 'ALL';
-            render();
-          };
+          $('resetSearchBtn').onclick = () => { $('searchInput').value = ''; render(); };
           return;
         }
 
@@ -1387,64 +2038,75 @@
 
         $('cardsGrid').innerHTML = rows.map((c) => {
           const saved = favs.has(c.id);
-          const roleLine = [c.wing, c.rank].filter(Boolean).join(' · ');
+          const phones = getPhones(c);
+          const primaryPhone = phones[0]?.number || '';
+          const waNum = phones.find((p) => p.hasWhatsApp)?.number || '';
+          const roleLine = [c.rank, c.wing].filter(Boolean).join(' · ');
           const subLine = [c.vesselOrCompany, c.portCity].filter(Boolean).join(' • ');
-          const tel = safeTel(c.phone);
-          const wa = waHref(c.whatsapp || c.phone);
           const acts = [];
-          if (tel) acts.push(`<a class="act act-call" href="tel:${esc(tel)}" data-stop="1">Call</a>`);
-          if (wa) acts.push(`<a class="act act-wa" href="${esc(wa)}" target="_blank" rel="noopener" data-stop="1">WhatsApp</a>`);
-          if (c.email) acts.push(`<a class="act" href="mailto:${esc(c.email)}" data-stop="1">Email</a>`);
+          if (primaryPhone) acts.push(`<a class="act act-call" href="tel:${esc(safeTel(primaryPhone))}" data-stop="1">Call</a>`);
+          if (waNum) acts.push(`<a class="act act-wa" href="${esc(waHref(waNum))}" target="_blank" rel="noopener" data-stop="1">WhatsApp</a>`);
+          if (c.email && acts.length < 3) acts.push(`<a class="act" href="mailto:${esc(c.email)}" data-stop="1">Email</a>`);
 
           return `
             <article class="card" data-open="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.name)}">
-              <button class="star-btn ${saved ? 'saved' : ''}" type="button" data-fav="${esc(c.id)}" aria-label="${saved ? 'Remove from saved' : 'Save contact'}" title="${saved ? 'Saved' : 'Save'}">
+              <button class="star-btn ${saved ? 'saved' : ''}" type="button" data-fav="${esc(c.id)}" aria-label="${saved ? 'Remove from saved' : 'Pin to top'}" title="${saved ? 'Pinned' : 'Pin to top'}">
                 ${starSvg(saved)}
               </button>
               <div class="card-head">
                 ${avatarMarkup(c)}
                 <div class="card-info">
                   <h3 class="card-name">${esc(c.name)}</h3>
-                  <div class="card-role">
-                    ${c.isEmergency ? '<span class="em-dot" title="Emergency"></span>' : ''}
-                    <span>${esc(roleLine || 'Member')}</span>
-                  </div>
+                  ${roleLine || c.isEmergency ? `
+                    <div class="card-role">
+                      ${c.isEmergency ? '<span class="em-dot" title="Emergency"></span>' : ''}
+                      <span class="txt">${esc(roleLine || 'Emergency')}</span>
+                    </div>
+                  ` : ''}
                 </div>
               </div>
-              ${subLine ? `<div class="card-subline">${esc(subLine)}</div>` : ''}
+              ${(subLine || phones.length > 1) ? `
+                <div class="card-subline">
+                  <span class="org">${esc(subLine || primaryPhone)}</span>
+                  ${phones.length > 1 ? `<span class="more-nums num">+${phones.length - 1} more</span>` : ''}
+                </div>
+              ` : ''}
               ${acts.length ? `<div class="card-actions">${acts.join('')}</div>` : ''}
             </article>
           `;
         }).join('');
 
         $('tableBody').innerHTML = rows.map((c) => {
+          const phones = getPhones(c);
+          const primaryPhone = phones[0]?.number || '';
           const orgCity = [c.vesselOrCompany, c.portCity].filter(Boolean).join(' · ');
-          const tel = safeTel(c.phone);
           return `
             <tr data-open="${esc(c.id)}">
               <td>
                 <div class="td-person">
                   ${avatarMarkup(c, 'avatar-sm')}
-                  <div>
+                  <div style="min-width:0;">
                     <div style="display:flex;align-items:center;gap:6px;">
                       <span>${esc(c.name)}</span>
                       ${c.isEmergency ? '<span class="em-dot" title="Emergency"></span>' : ''}
                     </div>
-                    ${c.rank ? `<div style="font-size:0.78rem;color:var(--muted);font-weight:400;">${esc(c.rank)}</div>` : ''}
+                    ${c.wing ? `<div style="font-size:0.77rem;color:var(--muted);font-weight:400;">${esc(c.wing)}</div>` : ''}
                   </div>
                 </div>
               </td>
-              <td><span class="wing-pill">${esc(c.wing)}</span></td>
-              <td style="color:var(--muted);">${esc(c.cadetNo || '—')}</td>
+              <td style="color:var(--muted);">${esc(c.rank || '—')}</td>
               <td style="color:var(--muted);">${esc(orgCity || '—')}</td>
-              <td>${tel ? `<a href="tel:${esc(tel)}" data-stop="1" style="color:var(--accent);font-weight:600;">${esc(c.phone)}</a>` : '—'}</td>
+              <td class="num">
+                ${primaryPhone ? `<a href="tel:${esc(safeTel(primaryPhone))}" data-stop="1" style="color:var(--accent);font-weight:600;">${esc(primaryPhone)}</a>` : '—'}
+                ${phones.length > 1 ? `<span class="more-nums" style="margin-left:6px;">+${phones.length - 1}</span>` : ''}
+              </td>
             </tr>
           `;
         }).join('');
       }
 
-      // Event delegation for cards & table rows
-      function handleListClick(e) {
+      // Click delegation across Featured, Cards & List
+      function handleContactClick(e) {
         if (e.target.closest('[data-stop]')) return;
         const favBtn = e.target.closest('[data-fav]');
         if (favBtn) {
@@ -1453,45 +2115,68 @@
           const favs = getFavs();
           if (favs.has(id)) {
             favs.delete(id);
-            toast('Removed from saved');
+            toast('Unpinned');
           } else {
             favs.add(id);
-            toast('Saved for quick access');
+            toast('Pinned to top');
           }
           saveFavs(favs);
           render();
           return;
         }
-        const row = e.target.closest('[data-open]');
-        if (row) openDetail(row.dataset.open);
+        const card = e.target.closest('[data-open]');
+        if (card) openDetail(card.dataset.open);
       }
 
-      $('cardsGrid').addEventListener('click', handleListClick);
-      $('cardsGrid').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.dataset?.open) openDetail(e.target.dataset.open);
+      $('marqueeStage').addEventListener('click', handleContactClick);
+      $('cardsGrid').addEventListener('click', handleContactClick);
+      $('tableBody').addEventListener('click', handleContactClick);
+      [$('marqueeStage'), $('cardsGrid')].forEach((el) => {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.dataset?.open) openDetail(e.target.dataset.open);
+        });
       });
-      $('tableBody').addEventListener('click', handleListClick);
 
-      // Detail sheet
-      function copyText(text, label) {
-        if (!navigator.clipboard) {
-          toast('Could not copy');
-          return;
+      // Touch pause support on featured showcase
+      let resumeTouchTimer = null;
+      $('marqueeStage').addEventListener('touchstart', () => {
+        clearTimeout(resumeTouchTimer);
+        $('featuredSection').classList.add('paused');
+      }, { passive: true });
+      $('marqueeStage').addEventListener('touchend', () => {
+        if (!featuredPaused) {
+          resumeTouchTimer = setTimeout(() => $('featuredSection').classList.remove('paused'), 1200);
         }
+      }, { passive: true });
+
+      // Copy & File Export
+      function copyText(text, label) {
+        if (!navigator.clipboard) return toast('Could not copy');
         navigator.clipboard.writeText(text).then(() => toast(`${label} copied`)).catch(() => toast('Could not copy'));
       }
 
+      function vCardClean(s) {
+        return String(s || '').replace(/[\r\n]+/g, ' ').replace(/;/g, '\\;').trim();
+      }
+
       function buildVCard(c) {
+        const phones = getPhones(c);
+        const telLines = phones.map((p) => {
+          const l = p.label.toLowerCase();
+          const type = l.includes('office') || l.includes('work') ? 'WORK'
+            : l.includes('home') ? 'HOME'
+            : 'CELL';
+          return `TEL;TYPE=${type}:${p.number}`;
+        });
         return [
           'BEGIN:VCARD',
           'VERSION:3.0',
-          `FN:${c.name}`,
-          `ORG:${c.vesselOrCompany || 'BMAR 6th Batch'}`,
-          `TITLE:${[c.rank, c.wing].filter(Boolean).join(' - ')}`,
-          c.phone ? `TEL;TYPE=CELL:${c.phone}` : '',
-          c.whatsapp && c.whatsapp !== c.phone ? `TEL;TYPE=VOICE:${c.whatsapp}` : '',
-          c.email ? `EMAIL:${c.email}` : '',
-          (c.notes || c.cadetNo) ? `NOTE:${[c.cadetNo ? `ID: ${c.cadetNo}` : '', c.notes].filter(Boolean).join(' | ')}` : '',
+          `FN:${vCardClean(c.name)}`,
+          `ORG:${vCardClean(c.vesselOrCompany || 'BMAR 6th Batch')}`,
+          `TITLE:${vCardClean([c.rank, c.wing].filter(Boolean).join(' - '))}`,
+          ...telLines,
+          c.email ? `EMAIL:${vCardClean(c.email)}` : '',
+          (c.notes || c.cadetNo) ? `NOTE:${vCardClean([c.cadetNo ? `ID: ${c.cadetNo}` : '', c.notes].filter(Boolean).join(' | '))}` : '',
           'END:VCARD'
         ].filter(Boolean).join('\r\n');
       }
@@ -1505,18 +2190,37 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
+      // Detail Sheet
       function openDetail(id) {
         const c = contacts.find((x) => x.id === id);
         if (!c) return;
         activeDetailId = id;
-        const tel = safeTel(c.phone);
-        const wa = waHref(c.whatsapp || c.phone);
+        const phones = getPhones(c);
+        const primaryPhone = phones[0]?.number || '';
+        const waNum = phones.find((p) => p.hasWhatsApp)?.number || '';
 
-        const actionBtns = [];
-        if (tel) actionBtns.push(`<a class="btn btn-primary btn-sm" href="tel:${esc(tel)}">Call</a>`);
-        if (wa) actionBtns.push(`<a class="btn btn-sm" style="background:var(--wa-soft);color:var(--wa);border-color:transparent;" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`);
-        if (c.email) actionBtns.push(`<a class="btn btn-sm" href="mailto:${esc(c.email)}">Email</a>`);
-        actionBtns.push(`<button class="btn btn-sm" type="button" id="dVcfBtn">Save contact</button>`);
+        const quickActs = [];
+        if (primaryPhone) quickActs.push(`<a class="btn btn-primary btn-sm" href="tel:${esc(safeTel(primaryPhone))}">Call</a>`);
+        if (waNum) quickActs.push(`<a class="btn btn-sm" style="background:var(--wa-soft);color:var(--wa);border-color:transparent;" href="${esc(waHref(waNum))}" target="_blank" rel="noopener">WhatsApp</a>`);
+        if (c.email) quickActs.push(`<a class="btn btn-sm" href="mailto:${esc(c.email)}">Email</a>`);
+        quickActs.push(`<button class="btn btn-sm" type="button" id="dVcfBtn">Save contact</button>`);
+
+        const phonesHtml = phones.length ? `
+          <div class="section-cap">${phones.length === 1 ? 'Phone number' : `Phone numbers (${phones.length})`}</div>
+          ${phones.map((p) => `
+            <div class="phone-row">
+              <div style="min-width:0;">
+                <div class="d-label">${esc(p.label)}${p.hasWhatsApp ? ' · WhatsApp' : ''}</div>
+                <div class="d-val num" style="font-weight:600;">${esc(p.number)}</div>
+              </div>
+              <div class="phone-row-btns">
+                <a class="btn btn-sm btn-primary" href="tel:${esc(safeTel(p.number))}">Call</a>
+                ${p.hasWhatsApp ? `<a class="btn btn-sm" style="background:var(--wa-soft);color:var(--wa);border-color:transparent;" href="${esc(waHref(p.number))}" target="_blank" rel="noopener">WA</a>` : ''}
+                <button class="btn btn-sm" type="button" data-copy="${esc(p.number)}" data-copy-label="${esc(p.label)}">Copy</button>
+              </div>
+            </div>
+          `).join('')}
+        ` : '';
 
         const detailRow = (label, value, copyLabel = '') => value ? `
           <div class="d-row">
@@ -1533,15 +2237,15 @@
             ${avatarMarkup(c, 'avatar-lg')}
             <h2>${esc(c.name)}</h2>
             <div class="detail-badges">
-              <span class="wing-pill">${esc(c.wing)}</span>
-              ${c.isEmergency ? '<span class="em-pill">Emergency</span>' : ''}
+              ${c.wing ? `<span class="badge-pill">${esc(c.wing)}</span>` : ''}
+              ${c.isFeatured ? '<span class="badge-pill feat">Featured</span>' : ''}
+              ${c.isEmergency ? '<span class="badge-pill em">Emergency</span>' : ''}
             </div>
             ${c.rank ? `<div style="color:var(--muted);font-size:0.9rem;">${esc(c.rank)}</div>` : ''}
           </div>
-          <div class="detail-actions">${actionBtns.join('')}</div>
-          <div>
-            ${detailRow('Phone', c.phone, 'Phone number')}
-            ${c.whatsapp && c.whatsapp !== c.phone ? detailRow('WhatsApp', c.whatsapp, 'WhatsApp number') : ''}
+          <div class="detail-actions">${quickActs.join('')}</div>
+          ${phonesHtml}
+          <div style="margin-top:8px;">
             ${detailRow('Email', c.email, 'Email')}
             ${detailRow('Cadet / ID number', c.cadetNo, 'ID number')}
             ${detailRow('Ship / Organization', c.vesselOrCompany)}
@@ -1550,7 +2254,15 @@
           </div>
         `;
 
-        $('detailAdminFoot').classList.toggle('hidden', !isAdmin());
+        const admin = isAdmin();
+        $('detailSuggestEditBtn').classList.toggle('hidden', admin);
+        $('detailFeatureBtn').classList.toggle('hidden', !admin);
+        $('detailDeleteBtn').classList.toggle('hidden', !admin);
+        $('detailEditBtn').classList.toggle('hidden', !admin);
+        if (admin) {
+          $('detailFeatureBtn').textContent = c.isFeatured ? 'Unfeature' : 'Feature';
+        }
+
         $('dVcfBtn').onclick = () => {
           downloadFile(`${c.name.replace(/[^a-z0-9]+/gi, '_') || 'contact'}.vcf`, buildVCard(c), 'text/vcard');
           toast('Contact file downloaded');
@@ -1561,10 +2273,39 @@
         $('detailDialog').showModal();
       }
 
+      $('detailSuggestEditBtn').onclick = () => {
+        const id = activeDetailId;
+        $('detailDialog').close();
+        if (id) openContactForm('suggest-edit', id);
+      };
+
       $('detailEditBtn').onclick = () => {
         const id = activeDetailId;
         $('detailDialog').close();
-        if (id) openContactForm(id);
+        if (id) openContactForm('admin', id);
+      };
+
+      $('detailFeatureBtn').onclick = async () => {
+        const c = contacts.find((x) => x.id === activeDetailId);
+        if (!c) return;
+        $('detailFeatureBtn').disabled = true;
+        try {
+          const res = await fetch(`/api/contacts/${c.id}/featured`, {
+            method: 'PATCH',
+            headers: authHeaders(),
+            body: JSON.stringify({ isFeatured: !c.isFeatured })
+          });
+          if (res.status === 401) { $('detailDialog').close(); return handleUnauthorized(); }
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) return toast(out.error || 'Could not update featured list');
+          c.isFeatured = Boolean(out.isFeatured);
+          $('detailFeatureBtn').textContent = c.isFeatured ? 'Unfeature' : 'Feature';
+          toast(c.isFeatured ? 'Added to featured showcase' : 'Removed from featured showcase');
+          await loadContacts(false);
+          if ($('detailDialog').open) openDetail(c.id);
+        } finally {
+          $('detailFeatureBtn').disabled = false;
+        }
       };
 
       $('detailDeleteBtn').onclick = async () => {
@@ -1578,9 +2319,10 @@
         $('detailDialog').close();
         toast('Contact deleted');
         await loadContacts(false);
+        refreshPendingCount();
       };
 
-      // Loading with instant cache + generous timeout for cold starts
+      // Loading with cache + timeout retry
       async function fetchWithTimeout(url, ms = 45000) {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), ms);
@@ -1594,7 +2336,6 @@
       async function loadContacts(showSkeleton = true) {
         isLoading = true;
         if (showSkeleton && contacts.length === 0) renderSkeletons();
-
         const slowTimer = setTimeout(() => {
           if (isLoading && contacts.length === 0) $('slowNote').classList.remove('hidden');
         }, 4500);
@@ -1623,7 +2364,7 @@
         }
       }
 
-      // Search & layout controls
+      // Search & Layout
       $('searchInput').oninput = render;
       $('clearSearchBtn').onclick = () => { $('searchInput').value = ''; $('searchInput').focus(); render(); };
       $('cardViewBtn').onclick = () => {
@@ -1638,7 +2379,13 @@
         $('cardViewBtn').classList.remove('active');
         render();
       };
-      window.addEventListener('resize', () => { if (contacts.length) render(); });
+      let lastWidth = window.innerWidth;
+      window.addEventListener('resize', () => {
+        if (Math.abs(window.innerWidth - lastWidth) > 40) {
+          lastWidth = window.innerWidth;
+          if (contacts.length) render();
+        }
+      });
       window.addEventListener('keydown', (e) => {
         if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
           e.preventDefault();
@@ -1646,7 +2393,12 @@
         }
       });
 
-      // Admin login
+      // Primary buttons (Admin Add vs User Suggest)
+      const onPrimaryClick = () => isAdmin() ? openContactForm('admin') : openContactForm('suggest-add');
+      $('desktopPrimaryBtn').onclick = onPrimaryClick;
+      $('mobileFab').onclick = onPrimaryClick;
+
+      // Admin Login
       function openLogin() {
         $('loginForm').reset();
         $('loginError').classList.add('hidden');
@@ -1683,6 +2435,7 @@
           $('loginDialog').close();
           syncAdminUI();
           render();
+          refreshPendingCount();
           toast('Signed in');
         } catch {
           $('loginError').textContent = 'Could not sign in right now. Please try again.';
@@ -1693,7 +2446,7 @@
         }
       };
 
-      // Photo card picker & compression
+      // Photo Picker
       function refreshPhotoUI(src) {
         currentPhotoData = safePhotoUrl(src);
         const has = Boolean(currentPhotoData);
@@ -1702,10 +2455,8 @@
         $('photoPlaceholder').classList.toggle('hidden', has);
         $('removePhotoBtn').classList.toggle('hidden', !has);
         $('pickPhotoBtn').textContent = has ? 'Change photo' : 'Add photo';
-        const nm = $('fName').value || '?';
-        $('photoPlaceholder').textContent = initials(nm);
+        $('photoPlaceholder').textContent = initials($('fName').value || '?');
       }
-
       $('fName').oninput = () => {
         if (!currentPhotoData) $('photoPlaceholder').textContent = initials($('fName').value || '?');
       };
@@ -1717,7 +2468,6 @@
         refreshPhotoUI('');
       };
       $('photoUrlInput').oninput = () => refreshPhotoUI($('photoUrlInput').value.trim());
-
       $('photoFile').onchange = () => {
         const file = $('photoFile').files[0];
         if (!file) return;
@@ -1740,73 +2490,204 @@
         reader.readAsDataURL(file);
       };
 
-      // Add / Edit Contact
-      function openContactForm(id = '') {
+      // Dynamic Multi-Phone Editor
+      function syncPhoneInputsFromDom() {
+        const rows = $('phoneEditorList').querySelectorAll('.phone-editor-row');
+        phoneRowsState = [...rows].map((row) => ({
+          label: row.querySelector('[data-plbl]').value,
+          number: row.querySelector('[data-pnum]').value,
+          hasWhatsApp: row.querySelector('[data-pwa]').checked
+        }));
+      }
+
+      function renderPhoneEditor() {
+        if (phoneRowsState.length === 0) {
+          phoneRowsState = [{ label: 'Mobile', number: '', hasWhatsApp: true }];
+        }
+        $('phoneEditorList').innerHTML = phoneRowsState.map((p, idx) => `
+          <div class="phone-editor-row" data-pidx="${idx}">
+            <select class="select" data-plbl aria-label="Number type">
+              ${PHONE_LABELS.map((l) => `<option value="${l}" ${p.label === l ? 'selected' : ''}>${l}</option>`).join('')}
+              ${!PHONE_LABELS.includes(p.label) && p.label ? `<option value="${esc(p.label)}" selected>${esc(p.label)}</option>` : ''}
+            </select>
+            <input class="input num" type="tel" data-pnum value="${esc(p.number)}" placeholder="+880..." aria-label="Phone number" />
+            <div class="phone-row-meta">
+              <label class="wa-check">
+                <input type="checkbox" data-pwa ${p.hasWhatsApp ? 'checked' : ''} />
+                <span>WhatsApp available</span>
+              </label>
+              ${phoneRowsState.length > 1 ? `<button type="button" class="btn btn-sm btn-soft-danger" data-premove="${idx}" style="min-height:28px;padding:0 9px;font-size:0.76rem;">Remove</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+        $('addPhoneRowBtn').classList.toggle('hidden', phoneRowsState.length >= MAX_PHONES);
+      }
+
+      $('addPhoneRowBtn').onclick = () => {
+        syncPhoneInputsFromDom();
+        if (phoneRowsState.length >= MAX_PHONES) return;
+        const nextLabel = phoneRowsState.length === 1 ? 'Office' : 'Other';
+        phoneRowsState.push({ label: nextLabel, number: '', hasWhatsApp: false });
+        renderPhoneEditor();
+        const inputs = $('phoneEditorList').querySelectorAll('[data-pnum]');
+        inputs[inputs.length - 1]?.focus();
+      };
+
+      $('phoneEditorList').addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-premove]');
+        if (!rm) return;
+        syncPhoneInputsFromDom();
+        phoneRowsState.splice(Number(rm.dataset.premove), 1);
+        renderPhoneEditor();
+      });
+
+      // Open Contact / Suggest Form
+      function openContactForm(mode = 'admin', id = '', prefill = null, approveReqId = null) {
+        formMode = mode;
+        approvingRequestId = approveReqId;
         $('contactForm').reset();
         $('contactError').classList.add('hidden');
         $('urlRow').classList.add('hidden');
         $('photoFile').value = '';
         $('photoUrlInput').value = '';
 
+        const isSuggest = mode === 'suggest-add' || mode === 'suggest-edit';
+        $('suggestBanner').classList.toggle('hidden', !isSuggest);
+        $('submitterFields').classList.toggle('hidden', !isSuggest);
+        $('adminFlagsBox').classList.toggle('hidden', isSuggest);
+
+        const featCount = contacts.filter((x) => x.isFeatured).length;
+        $('fFeaturedLabel').textContent = `Show in featured showcase (${featCount}/${MAX_FEATURED})`;
+
         const form = $('contactForm');
-        if (id) {
-          const c = contacts.find((x) => x.id === id);
-          if (!c) return;
-          $('contactDialogTitle').textContent = 'Edit contact';
-          form.elements.id.value = c.id;
-          form.elements.name.value = c.name || '';
-          form.elements.wing.value = c.wing || '';
-          form.elements.rank.value = c.rank || '';
-          form.elements.cadetNo.value = c.cadetNo || '';
-          form.elements.phone.value = c.phone || '';
-          form.elements.whatsapp.value = c.whatsapp || '';
-          form.elements.email.value = c.email || '';
-          form.elements.vesselOrCompany.value = c.vesselOrCompany || '';
-          form.elements.portCity.value = c.portCity || '';
-          form.elements.notes.value = c.notes || '';
-          form.elements.isEmergency.checked = Boolean(c.isEmergency);
-          if (/^https?:\/\//i.test(c.photoData || '')) {
-            $('photoUrlInput').value = c.photoData;
+        const source = prefill || (id ? contacts.find((x) => x.id === id) : null);
+
+        if (mode === 'suggest-add') {
+          $('contactDialogTitle').textContent = 'Suggest new contact';
+          $('saveContactBtn').textContent = 'Submit for approval';
+        } else if (mode === 'suggest-edit') {
+          $('contactDialogTitle').textContent = 'Suggest edit';
+          $('saveContactBtn').textContent = 'Submit changes';
+        } else if (approveReqId) {
+          $('contactDialogTitle').textContent = 'Review & approve';
+          $('saveContactBtn').textContent = 'Save & approve';
+        } else {
+          $('contactDialogTitle').textContent = id ? 'Edit contact' : 'Add contact';
+          $('saveContactBtn').textContent = 'Save contact';
+        }
+
+        if (source) {
+          form.elements.id.value = id || '';
+          form.elements.name.value = source.name || '';
+          form.elements.rank.value = source.rank || '';
+          form.elements.cadetNo.value = source.cadetNo || '';
+          form.elements.email.value = source.email || '';
+          form.elements.vesselOrCompany.value = source.vesselOrCompany || '';
+          form.elements.portCity.value = source.portCity || '';
+          form.elements.notes.value = source.notes || '';
+          form.elements.isEmergency.checked = Boolean(source.isEmergency);
+          form.elements.isFeatured.checked = Boolean(source.isFeatured);
+          phoneRowsState = getPhones(source);
+          if (/^https?:\/\//i.test(source.photoData || '')) {
+            $('photoUrlInput').value = source.photoData;
             $('urlRow').classList.remove('hidden');
           }
-          refreshPhotoUI(c.photoData || '');
+          refreshPhotoUI(source.photoData || '');
         } else {
-          $('contactDialogTitle').textContent = 'Add contact';
           form.elements.id.value = '';
-          form.elements.wing.value = 'Deck';
+          phoneRowsState = [{ label: 'Mobile', number: '', hasWhatsApp: true }];
           refreshPhotoUI('');
         }
+        renderPhoneEditor();
         $('contactDialog').showModal();
       }
-
-      $('addBtn').onclick = () => openContactForm();
 
       $('contactForm').onsubmit = async (e) => {
         e.preventDefault();
         $('contactError').classList.add('hidden');
+        syncPhoneInputsFromDom();
+
         const raw = Object.fromEntries(new FormData($('contactForm')));
         if (!String(raw.name || '').trim()) {
           $('contactError').textContent = 'Please enter a name.';
           $('contactError').classList.remove('hidden');
           return;
         }
-        const id = raw.id;
-        delete raw.id;
-        raw.isEmergency = $('contactForm').elements.isEmergency.checked;
-        raw.photoData = currentPhotoData;
 
-        $('saveContactBtn').disabled = true;
-        $('saveContactBtn').textContent = 'Saving…';
+        const cleanPhones = phoneRowsState
+          .map((p) => ({ label: p.label || 'Mobile', number: String(p.number || '').trim(), hasWhatsApp: Boolean(p.hasWhatsApp) }))
+          .filter((p) => p.number);
+
+        const payload = {
+          name: raw.name,
+          rank: raw.rank,
+          cadetNo: raw.cadetNo,
+          phones: cleanPhones,
+          email: raw.email,
+          vesselOrCompany: raw.vesselOrCompany,
+          portCity: raw.portCity,
+          notes: raw.notes,
+          photoData: currentPhotoData,
+          isEmergency: $('contactForm').elements.isEmergency.checked,
+          isFeatured: $('contactForm').elements.isFeatured.checked
+        };
+
+        const btn = $('saveContactBtn');
+        const oldLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+
         try {
+          if (formMode === 'suggest-add' || formMode === 'suggest-edit') {
+            const res = await fetch('/api/requests', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                type: formMode === 'suggest-edit' ? 'edit' : 'add',
+                targetId: formMode === 'suggest-edit' ? raw.id : null,
+                proposed: payload,
+                submittedBy: raw.submittedBy || '',
+                submitterNote: raw.submitterNote || ''
+              })
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              $('contactError').textContent = out.error || 'Could not submit right now.';
+              $('contactError').classList.remove('hidden');
+              return;
+            }
+            $('contactDialog').close();
+            toast('Sent for admin approval');
+            return;
+          }
+
+          if (approvingRequestId) {
+            const res = await fetch(`/api/requests/${approvingRequestId}/approve`, {
+              method: 'POST',
+              headers: authHeaders(),
+              body: JSON.stringify({ override: payload })
+            });
+            if (res.status === 401) { $('contactDialog').close(); return handleUnauthorized(); }
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              $('contactError').textContent = out.error || 'Could not approve request.';
+              $('contactError').classList.remove('hidden');
+              return;
+            }
+            $('contactDialog').close();
+            toast('Approved and saved');
+            await loadContacts(false);
+            await refreshPendingCount();
+            return;
+          }
+
+          const id = raw.id;
           const res = await fetch(id ? `/api/contacts/${id}` : '/api/contacts', {
             method: id ? 'PUT' : 'POST',
             headers: authHeaders(),
-            body: JSON.stringify(raw)
+            body: JSON.stringify(payload)
           });
-          if (res.status === 401) {
-            $('contactDialog').close();
-            return handleUnauthorized();
-          }
+          if (res.status === 401) { $('contactDialog').close(); return handleUnauthorized(); }
           const out = await res.json().catch(() => ({}));
           if (!res.ok) {
             $('contactError').textContent = out.error || 'Could not save contact.';
@@ -1820,44 +2701,230 @@
           $('contactError').textContent = 'Could not save right now. Please try again.';
           $('contactError').classList.remove('hidden');
         } finally {
-          $('saveContactBtn').disabled = false;
-          $('saveContactBtn').textContent = 'Save contact';
+          btn.disabled = false;
+          btn.textContent = oldLabel;
         }
       };
 
-      // Proper RFC-4180 CSV parser (handles blank cells, quoted commas & newlines)
+      // Admin Approvals Queue
+      $('approvalsTopBtn').onclick = openApprovals;
+
+      function buildDiffRows(req) {
+        if (req.type === 'add') {
+          const p = req.proposed;
+          const items = [];
+          if (p.rank) items.push(`<div><strong>Role:</strong> ${esc(p.rank)}</div>`);
+          if (p.phones?.length) items.push(`<div><strong>Phones:</strong> ${esc(formatPhonesSummary(p.phones))}</div>`);
+          if (p.email) items.push(`<div><strong>Email:</strong> ${esc(p.email)}</div>`);
+          if (p.vesselOrCompany) items.push(`<div><strong>Org:</strong> ${esc(p.vesselOrCompany)}</div>`);
+          if (p.portCity) items.push(`<div><strong>City:</strong> ${esc(p.portCity)}</div>`);
+          if (p.cadetNo) items.push(`<div><strong>ID:</strong> ${esc(p.cadetNo)}</div>`);
+          if (p.notes) items.push(`<div><strong>Notes:</strong> ${esc(p.notes)}</div>`);
+          if (p.photoData) items.push(`<div><strong>Photo:</strong> Included</div>`);
+          return items.join('') || '<div>Name only</div>';
+        }
+        if (req.targetMissing || !req.current) {
+          return '<div style="color:var(--em);">Original contact was removed.</div>';
+        }
+        const cur = req.current;
+        const prop = req.proposed;
+        const diffs = [];
+        const cmp = (label, a, b) => {
+          const sa = String(a || '').trim();
+          const sb = String(b || '').trim();
+          if (sa !== sb) {
+            diffs.push(`<div><strong>${esc(label)}:</strong> ${sa ? `<span class="diff-old">${esc(sa)}</span> → ` : ''}<span class="diff-new">${esc(sb || '(cleared)')}</span></div>`);
+          }
+        };
+        cmp('Name', cur.name, prop.name);
+        cmp('Role', cur.rank, prop.rank);
+        cmp('ID', cur.cadetNo, prop.cadetNo);
+        cmp('Phones', formatPhonesSummary(getPhones(cur)), formatPhonesSummary(prop.phones || []));
+        cmp('Email', cur.email, prop.email);
+        cmp('Org', cur.vesselOrCompany, prop.vesselOrCompany);
+        cmp('City', cur.portCity, prop.portCity);
+        cmp('Notes', cur.notes, prop.notes);
+        if ((cur.photoData || '') !== (prop.photoData || '')) {
+          diffs.push(`<div><strong>Photo:</strong> <span class="diff-new">${prop.photoData ? 'Updated photo' : 'Photo removed'}</span></div>`);
+        }
+        return diffs.join('') || '<div style="color:var(--muted);">No visible field changes.</div>';
+      }
+
+      async function openApprovals() {
+        $('approvalsList').innerHTML = '<p style="color:var(--muted);margin:0;">Loading…</p>';
+        $('approvalsDialog').showModal();
+        try {
+          const res = await fetch('/api/requests', { headers: authHeaders() });
+          if (res.status === 401) { $('approvalsDialog').close(); return handleUnauthorized(); }
+          if (!res.ok) throw new Error();
+          pendingRequests = await res.json();
+          pendingCount = pendingRequests.length;
+          updatePendingBadges();
+
+          if (!pendingRequests.length) {
+            $('approvalsList').innerHTML = '<p style="color:var(--muted);margin:0;text-align:center;padding:24px 0;">All caught up! No pending requests.</p>';
+            return;
+          }
+
+          $('approvalsList').innerHTML = pendingRequests.map((r) => `
+            <div class="req-card">
+              <div class="req-head">
+                <span class="badge-pill ${r.type === 'add' ? '' : 'feat'}">${r.type === 'add' ? 'New contact' : 'Edit request'}</span>
+                <span style="font-size:0.78rem;color:var(--muted);">${esc(new Date(r.createdAt).toLocaleString())}</span>
+              </div>
+              <div style="font-weight:700;font-size:1rem;">${esc(r.proposed.name)}</div>
+              ${r.submittedBy || r.submitterNote ? `
+                <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">
+                  ${r.submittedBy ? `From: ${esc(r.submittedBy)}` : ''}${r.submittedBy && r.submitterNote ? ' · ' : ''}${r.submitterNote ? esc(r.submitterNote) : ''}
+                </div>
+              ` : ''}
+              <div class="req-diff">${buildDiffRows(r)}</div>
+              <div class="req-actions">
+                ${!r.targetMissing ? `<button class="btn btn-sm btn-soft-ok" data-req-approve="${esc(r.id)}">Approve</button>` : ''}
+                ${!r.targetMissing ? `<button class="btn btn-sm" data-req-edit="${esc(r.id)}">Review &amp; edit</button>` : ''}
+                <button class="btn btn-sm btn-soft-danger" data-req-reject="${esc(r.id)}">Reject</button>
+              </div>
+            </div>
+          `).join('');
+        } catch {
+          $('approvalsList').innerHTML = '<p style="color:var(--muted);margin:0;">Could not load pending requests.</p>';
+        }
+      }
+
+      $('approvalsList').addEventListener('click', async (e) => {
+        const approveBtn = e.target.closest('[data-req-approve]');
+        const editBtn = e.target.closest('[data-req-edit]');
+        const rejectBtn = e.target.closest('[data-req-reject]');
+
+        if (editBtn) {
+          const req = pendingRequests.find((x) => x.id === editBtn.dataset.reqEdit);
+          if (!req) return;
+          $('approvalsDialog').close();
+          openContactForm('admin', req.targetId || '', {
+            ...req.proposed,
+            isFeatured: req.current?.isFeatured || false,
+            isEmergency: req.current?.isEmergency || false
+          }, req.id);
+          return;
+        }
+
+        if (approveBtn) {
+          approveBtn.disabled = true;
+          const res = await fetch(`/api/requests/${approveBtn.dataset.reqApprove}/approve`, {
+            method: 'POST',
+            headers: authHeaders()
+          });
+          if (res.status === 401) { $('approvalsDialog').close(); return handleUnauthorized(); }
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            approveBtn.disabled = false;
+            return toast(out.error || 'Could not approve');
+          }
+          toast('Approved');
+          await loadContacts(false);
+          await openApprovals();
+          return;
+        }
+
+        if (rejectBtn) {
+          rejectBtn.disabled = true;
+          const res = await fetch(`/api/requests/${rejectBtn.dataset.reqReject}/reject`, {
+            method: 'POST',
+            headers: authHeaders()
+          });
+          if (res.status === 401) { $('approvalsDialog').close(); return handleUnauthorized(); }
+          if (!res.ok) {
+            rejectBtn.disabled = false;
+            return toast('Could not reject');
+          }
+          toast('Rejected');
+          await openApprovals();
+        }
+      });
+
+      // Manage Featured Checklist
+      function renderFeaturedChecklist() {
+        const q = $('featSearch').value.trim().toLowerCase();
+        $('featPickerCount').textContent = `${featuredSelected.size} selected (recommended 5–${MAX_FEATURED})`;
+        const list = contacts
+          .filter((c) => !q || (c.name || '').toLowerCase().includes(q) || (c.rank || '').toLowerCase().includes(q))
+          .sort((a, b) => Number(featuredSelected.has(b.id)) - Number(featuredSelected.has(a.id)) || (a.name || '').localeCompare(b.name || ''));
+
+        $('featuredChecklist').innerHTML = list.map((c) => `
+          <label class="feat-pick-row">
+            <input type="checkbox" value="${esc(c.id)}" ${featuredSelected.has(c.id) ? 'checked' : ''} />
+            ${avatarMarkup(c, 'avatar-sm')}
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:600;font-size:0.92rem;overflow-wrap:anywhere;">${esc(c.name)}</div>
+              <div style="font-size:0.78rem;color:var(--muted);">${esc(c.rank || c.wing || '')}</div>
+            </div>
+          </label>
+        `).join('') || '<p style="color:var(--muted);margin:12px 0;">No matches.</p>';
+      }
+
+      function openFeaturedManager() {
+        featuredSelected = new Set(contacts.filter((c) => c.isFeatured).map((c) => c.id));
+        $('featSearch').value = '';
+        renderFeaturedChecklist();
+        $('featuredDialog').showModal();
+      }
+      $('featSearch').oninput = renderFeaturedChecklist;
+      $('featuredChecklist').addEventListener('change', (e) => {
+        if (e.target.type !== 'checkbox') return;
+        const id = e.target.value;
+        if (e.target.checked) {
+          if (featuredSelected.size >= MAX_FEATURED) {
+            e.target.checked = false;
+            return toast(`Maximum ${MAX_FEATURED} featured contacts`);
+          }
+          featuredSelected.add(id);
+        } else {
+          featuredSelected.delete(id);
+        }
+        $('featPickerCount').textContent = `${featuredSelected.size} selected (recommended 5–${MAX_FEATURED})`;
+      });
+      $('featuredForm').onsubmit = async (e) => {
+        e.preventDefault();
+        $('saveFeaturedBtn').disabled = true;
+        try {
+          const res = await fetch('/api/contacts/featured', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ ids: [...featuredSelected] })
+          });
+          if (res.status === 401) { $('featuredDialog').close(); return handleUnauthorized(); }
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) return toast(out.error || 'Could not update featured list');
+          $('featuredDialog').close();
+          toast(`Featured list saved (${out.count})`);
+          await loadContacts(false);
+        } finally {
+          $('saveFeaturedBtn').disabled = false;
+        }
+      };
+
+      // RFC-4180 CSV parser
       function parseCsv(text) {
         const rows = [];
         let row = [];
         let cell = '';
         let inQuotes = false;
-
         for (let i = 0; i < text.length; i++) {
           const ch = text[i];
           const next = text[i + 1];
           if (inQuotes) {
-            if (ch === '"' && next === '"') {
-              cell += '"';
-              i++;
-            } else if (ch === '"') {
-              inQuotes = false;
-            } else {
-              cell += ch;
-            }
-          } else if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            row.push(cell.trim());
-            cell = '';
-          } else if (ch === '\n' || ch === '\r') {
+            if (ch === '"' && next === '"') { cell += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cell += ch;
+          } else if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+          else if (ch === '\n' || ch === '\r') {
             if (ch === '\r' && next === '\n') i++;
             row.push(cell.trim());
             if (row.some((v) => v !== '')) rows.push(row);
             row = [];
             cell = '';
-          } else {
-            cell += ch;
-          }
+          } else cell += ch;
         }
         row.push(cell.trim());
         if (row.some((v) => v !== '')) rows.push(row);
@@ -1870,11 +2937,11 @@
           if (obj.category && !obj.wing) obj.wing = obj.category;
           if (obj.role && !obj.rank) obj.rank = obj.role;
           obj.isEmergency = String(obj.isEmergency).toLowerCase() === 'true';
+          obj.isFeatured = String(obj.isFeatured).toLowerCase() === 'true';
           return obj;
         });
       }
 
-      // Import
       function openImport() {
         $('importForm').reset();
         $('importError').classList.add('hidden');
@@ -1884,51 +2951,55 @@
         pendingImport = [];
         $('importDialog').showModal();
       }
-
       $('importMode').onchange = () => {
         $('skipDupesRow').classList.toggle('hidden', $('importMode').value === 'replace');
       };
-
       $('templateBtn').onclick = () => {
         const sample = [
           CSV_FIELDS.join(','),
-          '"Cadet Sample","Deck","Senior Cadet","BMAR-06-099","+8801700000000","+8801700000000","sample@example.com","K Line","Rangpur","Sample note","false"'
+          '"Cadet Sample","Deck","Senior Cadet","BMAR-06-099","+8801700000000","+8801700000000","Office: +8802588878117","sample@example.com","BMAR Rangpur","Rangpur","Sample note","false","false"'
         ].join('\n');
         downloadFile('bmar-sample-contacts.csv', sample, 'text/csv');
       };
-
       $('importFile').onchange = async () => {
         $('importError').classList.add('hidden');
         $('importPreview').classList.add('hidden');
         $('commitImportBtn').disabled = true;
         pendingImport = [];
-
         const file = $('importFile').files[0];
         if (!file) return;
         try {
           const text = await file.text();
           const parsed = file.name.toLowerCase().endsWith('.json') ? JSON.parse(text) : parseCsv(text);
           pendingImport = (Array.isArray(parsed) ? parsed : (parsed.contacts || [])).filter((c) => c && String(c.name || '').trim());
-
-          if (pendingImport.length === 0) {
+          if (!pendingImport.length) {
             $('importError').textContent = 'No contacts with a name were found in this file.';
             $('importError').classList.remove('hidden');
             return;
           }
-
-          const phones = new Set(contacts.map((c) => (c.phone || '').replace(/\D/g, '')).filter(Boolean));
-          const emails = new Set(contacts.map((c) => (c.email || '').toLowerCase()).filter(Boolean));
+          const phones = new Set();
+          const emails = new Set();
+          contacts.forEach((c) => {
+            getPhones(c).forEach((p) => { const d = onlyDigits(p.number); if (d) phones.add(d); });
+            if (c.email) emails.add(c.email.toLowerCase());
+          });
           const dupes = pendingImport.filter((c) => {
-            const p = String(c.phone || '').replace(/\D/g, '');
-            const em = String(c.email || '').toLowerCase();
-            return (p && phones.has(p)) || (em && emails.has(em));
+            const allP = [...getPhones(c)];
+            if (c.extraPhones) {
+              String(c.extraPhones).split(/[;|]/).forEach((s) => {
+                const n = s.replace(/^[^:]{1,22}:\s*/, '').trim();
+                if (n) allP.push({ number: n });
+              });
+            }
+            const dupP = allP.some((p) => phones.has(onlyDigits(p.number)));
+            const dupE = Boolean(c.email && emails.has(String(c.email).toLowerCase()));
+            return dupP || dupE;
           }).length;
-
-          const sampleNames = pendingImport.slice(0, 3).map((c) => esc(c.name)).join(', ');
+          const previewNames = pendingImport.slice(0, 3).map((c) => esc(c.name)).join(', ');
           $('importPreview').innerHTML = `
             <strong>${pendingImport.length} ${pendingImport.length === 1 ? 'contact' : 'contacts'} ready</strong>
-            ${dupes ? `<div style="color:var(--muted);margin-top:3px;">${dupes} already match an existing phone or email.</div>` : ''}
-            <div style="color:var(--muted);margin-top:4px;font-size:0.8rem;">Preview: ${sampleNames}${pendingImport.length > 3 ? '…' : ''}</div>
+            ${dupes ? `<div style="color:var(--muted);margin-top:3px;">${dupes} match an existing phone or email.</div>` : ''}
+            <div style="color:var(--muted);margin-top:4px;font-size:0.8rem;">Preview: ${previewNames}${pendingImport.length > 3 ? '…' : ''}</div>
           `;
           $('importPreview').classList.remove('hidden');
           $('commitImportBtn').disabled = false;
@@ -1959,10 +3030,7 @@
             headers: authHeaders(),
             body: JSON.stringify({ mode, skipDuplicates: $('skipDupes').checked, contacts: pendingImport })
           });
-          if (res.status === 401) {
-            $('importDialog').close();
-            return handleUnauthorized();
-          }
+          if (res.status === 401) { $('importDialog').close(); return handleUnauthorized(); }
           const out = await res.json().catch(() => ({}));
           if (!res.ok) {
             $('importError').textContent = out.error || 'Import failed.';
@@ -1981,16 +3049,13 @@
         }
       };
 
-      // Recent changes
+      // Recent Changes
       async function openAudit() {
         $('auditList').innerHTML = '<p style="color:var(--muted);margin:0;">Loading…</p>';
         $('auditDialog').showModal();
         try {
           const res = await fetch('/api/audit-logs', { headers: authHeaders() });
-          if (res.status === 401) {
-            $('auditDialog').close();
-            return handleUnauthorized();
-          }
+          if (res.status === 401) { $('auditDialog').close(); return handleUnauthorized(); }
           if (!res.ok) throw new Error();
           const logs = await res.json();
           $('auditList').innerHTML = logs.map((l) => `
@@ -2004,23 +3069,38 @@
         }
       }
 
-      // Menu actions
+      // Menu Actions
       $('dropdownMenu').addEventListener('click', (e) => {
         const item = e.target.closest('[data-menu]');
         if (!item) return;
         closeMenu();
         const act = item.dataset.menu;
-        if (act === 'import') openImport();
+        if (act === 'approvals') openApprovals();
+        else if (act === 'featured') openFeaturedManager();
+        else if (act === 'import') openImport();
         else if (act === 'audit') openAudit();
         else if (act === 'print') window.print();
         else if (act === 'logout') {
           storeDel(sessionStorage, TOKEN_KEY);
+          pendingCount = 0;
           syncAdminUI();
           render();
           toast('Signed out');
         } else if (act === 'export-csv') {
           const lines = [CSV_FIELDS.join(',')].concat(
-            contacts.map((c) => CSV_FIELDS.map((h) => `"${String(c[h] ?? '').replace(/"/g, '""')}"`).join(','))
+            contacts.map((c) => {
+              const phones = getPhones(c);
+              const extras = phones.slice(1).map((p) => `${p.label}: ${p.number}`).join('; ');
+              const row = {
+                ...c,
+                phone: phones[0]?.number || '',
+                whatsapp: phones.find((p) => p.hasWhatsApp)?.number || '',
+                extraPhones: extras,
+                isEmergency: Boolean(c.isEmergency),
+                isFeatured: Boolean(c.isFeatured)
+              };
+              return CSV_FIELDS.map((h) => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(',');
+            })
           );
           downloadFile('bmar-contacts.csv', lines.join('\n'), 'text/csv');
           toast('Spreadsheet downloaded');
@@ -2033,7 +3113,7 @@
         }
       });
 
-      // Boot: show saved snapshot instantly if present, then refresh quietly
+      // Boot
       syncAdminUI();
       try {
         const cached = JSON.parse(storeGet(localStorage, CACHE_KEY, '[]'));
@@ -2047,6 +3127,7 @@
       } catch {
         loadContacts(true);
       }
+      refreshPendingCount();
     })();
   </script>
 </body>
