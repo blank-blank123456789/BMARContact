@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMAR 6th Batch — Contact Directory</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --danger:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1040px; margin:0 auto; padding:16px; }
+    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    h1 { margin:0; font-size:1.35rem; }
+    .sub { color:var(--muted); font-size:0.85rem; }
+    .bar, .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); padding:9px 12px; background:var(--card); color:var(--text); }
+    input, select { min-width:160px; }
+    button { cursor:pointer; font-weight:600; }
+    button.primary { background:var(--accent); color:#082f49; border-color:transparent; }
+    button.danger { background:var(--danger); color:#fff; border-color:transparent; }
+    .badge { font-size:0.78rem; padding:4px 8px; border-radius:999px; background:#052e16; color:#86efac; border:1px solid #166534; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px; margin-top:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:6px; }
+    .card h3 { margin:0; font-size:1.05rem; }
+    .pill { display:inline-block; width:fit-content; font-size:0.75rem; padding:2px 8px; border-radius:999px; background:#0c4a6e; color:#bae6fd; }
+    a { color:var(--accent); text-decoration:none; }
+    table { width:100%; border-collapse:collapse; margin-top:14px; background:var(--card); border-radius:12px; overflow:hidden; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:0.9rem; }
+    .hidden { display:none !important; }
+    dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); max-width:460px; width:92%; }
+    dialog::backdrop { background:rgba(0,0,0,.65); }
+    .form-col { display:flex; flex-direction:column; gap:10px; }
+    .msg { margin-top:10px; font-size:0.9rem; color:#fde68a; }
+    @media (max-width:680px) { .desktop-only { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>BMAR 6th Batch Directory</h1>
+        <div class="sub">Shared MongoDB cloud directory</div>
+      </div>
+      <div class="actions">
+        <span id="statusBadge" class="badge">Live DB</span>
+        <button id="viewToggle" class="desktop-only">Table View</button>
+        <button id="exportCsvBtn">Export CSV</button>
+        <button id="exportJsonBtn">Export JSON</button>
+        <button id="importBtn" class="hidden">Import</button>
+        <button id="addBtn" class="primary hidden">+ Add Contact</button>
+        <button id="loginBtn" class="primary">Admin Login</button>
+        <button id="logoutBtn" class="hidden">Logout</button>
+      </div>
+    </header>
+
+    <div class="bar">
+      <input id="searchInput" type="search" placeholder="Search name, role, phone, email..." style="flex:1;min-width:220px;" />
+      <select id="categoryFilter"><option value="">All Categories</option></select>
+    </div>
+
+    <div id="statusMsg" class="msg"></div>
+    <div id="cardsView" class="grid"></div>
+    <div id="tableWrap" class="hidden desktop-only">
+      <table>
+        <thead><tr><th>Name</th><th>Category</th><th>Role</th><th>Phone</th><th>Email</th><th class="admin-col hidden">Actions</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <dialog id="loginDialog">
+    <form id="loginForm" class="form-col">
+      <h3>Admin Login</h3>
+      <input name="username" placeholder="Username" required />
+      <input name="password" type="password" placeholder="Password" required />
+      <div class="actions">
+        <button type="submit" class="primary">Sign In</button>
+        <button type="button" onclick="loginDialog.close()">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="contactDialog">
+    <form id="contactForm" class="form-col">
+      <h3 id="contactDialogTitle">Add Contact</h3>
+      <input type="hidden" name="id" />
+      <input name="name" placeholder="Full Name *" required />
+      <input name="category" placeholder="Category (Deck, Engine, Faculty, Admin...)" />
+      <input name="role" placeholder="Role / Rank" />
+      <input name="phone" placeholder="Phone" />
+      <input name="email" type="email" placeholder="Email" />
+      <textarea name="notes" rows="2" placeholder="Notes"></textarea>
+      <div class="actions">
+        <button type="submit" class="primary">Save</button>
+        <button type="button" onclick="contactDialog.close()">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="importDialog">
+    <form id="importForm" class="form-col">
+      <h3>Import CSV or JSON</h3>
+      <input type="file" id="importFile" accept=".csv,.json,application/json,text/csv" required />
+      <select id="importMode">
+        <option value="merge">Merge (keep existing)</option>
+        <option value="replace">Replace (overwrite directory)</option>
+      </select>
+      <div class="actions">
+        <button type="submit" class="primary">Import</button>
+        <button type="button" onclick="importDialog.close()">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const TOKEN_KEY = 'bmar_admin_token';
+    let contacts = [];
+    let tableMode = false;
+
+    const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
+    const isAdmin = () => Boolean(getToken());
+    const authHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` });
+
+    function setMsg(text) { document.getElementById('statusMsg').textContent = text || ''; }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    function syncAdminUI() {
+      const admin = isAdmin();
+      loginBtn.classList.toggle('hidden', admin);
+      logoutBtn.classList.toggle('hidden', !admin);
+      addBtn.classList.toggle('hidden', !admin);
+      importBtn.classList.toggle('hidden', !admin);
+      document.querySelectorAll('.admin-col').forEach(el => el.classList.toggle('hidden', !admin));
+    }
+
+    function filteredContacts() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+      return contacts.filter(c => {
+        if (cat && c.category !== cat) return false;
+        if (!q) return true;
+        return [c.name, c.category, c.role, c.phone, c.email, c.notes].some(v => String(v || '').toLowerCase().includes(q));
+      });
+    }
+
+    function renderCategories() {
+      const current = categoryFilter.value;
+      const cats = [...new Set(contacts.map(c => c.category).filter(Boolean))].sort();
+      categoryFilter.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      categoryFilter.value = cats.includes(current) ? current : '';
+    }
+
+    function render() {
+      renderCategories();
+      const rows = filteredContacts();
+      const admin = isAdmin();
+
+      cardsView.classList.toggle('hidden', tableMode);
+      tableWrap.classList.toggle('hidden', !tableMode);
+
+      cardsView.innerHTML = rows.map(c => `
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:start;">
+            <h3>${esc(c.name)}</h3>
+            <span class="pill">${esc(c.category || 'General')}</span>
+          </div>
+          ${c.role ? `<div class="sub">${esc(c.role)}</div>` : ''}
+          ${c.phone ? `<div><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>` : ''}
+          ${c.email ? `<div><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ''}
+          ${c.notes ? `<div class="sub">${esc(c.notes)}</div>` : ''}
+          ${admin ? `<div class="actions" style="margin-top:6px;">
+            <button onclick="openEdit('${esc(c.id)}')">Edit</button>
+            <button class="danger" onclick="removeContact('${esc(c.id)}')">Delete</button>
+          </div>` : ''}
+        </article>
+      `).join('') || '<p class="sub">No matching contacts.</p>';
+
+      tableBody.innerHTML = rows.map(c => `
+        <tr>
+          <td>${esc(c.name)}</td>
+          <td>${esc(c.category)}</td>
+          <td>${esc(c.role)}</td>
+          <td>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}</td>
+          <td>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</td>
+          <td class="admin-col ${admin ? '' : 'hidden'}">
+            <button onclick="openEdit('${esc(c.id)}')">Edit</button>
+            <button class="danger" onclick="removeContact('${esc(c.id)}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadContacts() {
+      setMsg('Syncing...');
+      const res = await fetch('/api/contacts');
+      if (!res.ok) return setMsg('Could not load contacts from database.');
+      contacts = await res.json();
+      setMsg('');
+      render();
+    }
+
+    loginBtn.onclick = () => { loginForm.reset(); loginDialog.showModal(); };
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(loginForm));
+      const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!res.ok) return alert(out.error || 'Login failed');
+      sessionStorage.setItem(TOKEN_KEY, out.token);
+      loginDialog.close();
+      syncAdminUI();
+      render();
+    };
+
+    logoutBtn.onclick = () => { sessionStorage.removeItem(TOKEN_KEY); syncAdminUI(); render(); };
+    viewToggle.onclick = () => { tableMode = !tableMode; viewToggle.textContent = tableMode ? 'Card View' : 'Table View'; render(); };
+    searchInput.oninput = render;
+    categoryFilter.onchange = render;
+
+    addBtn.onclick = () => {
+      contactDialogTitle.textContent = 'Add Contact';
+      contactForm.reset();
+      contactForm.elements.id.value = '';
+      contactDialog.showModal();
+    };
+
+    window.openEdit = (id) => {
+      const c = contacts.find(x => x.id === id);
+      if (!c) return;
+      contactDialogTitle.textContent = 'Edit Contact';
+      contactForm.elements.id.value = c.id;
+      contactForm.elements.name.value = c.name || '';
+      contactForm.elements.category.value = c.category || '';
+      contactForm.elements.role.value = c.role || '';
+      contactForm.elements.phone.value = c.phone || '';
+      contactForm.elements.email.value = c.email || '';
+      contactForm.elements.notes.value = c.notes || '';
+      contactDialog.showModal();
+    };
+
+    contactForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(contactForm));
+      const id = raw.id;
+      delete raw.id;
+      const res = await fetch(id ? `/api/contacts/${id}` : '/api/contacts', {
+        method: id ? 'PUT' : 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(raw)
+      });
+      if (!res.ok) return alert('Save failed (check admin session).');
+      contactDialog.close();
+      await loadContacts();
+    };
+
+    window.removeContact = async (id) => {
+      if (!confirm('Delete this contact?')) return;
+      const res = await fetch(`/api/contacts/${id}`, { method: 'DELETE', headers: authHeaders() });
+      if (!res.ok) return alert('Delete failed.');
+      await loadContacts();
+    };
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    exportJsonBtn.onclick = () => downloadFile('bmar-contacts.json', JSON.stringify(contacts, null, 2), 'application/json');
+    exportCsvBtn.onclick = () => {
+      const headers = ['name', 'category', 'role', 'phone', 'email', 'notes'];
+      const lines = [headers.join(',')].concat(contacts.map(c => headers.map(h => `"${String(c[h] || '').replace(/"/g, '""')}"`).join(',')));
+      downloadFile('bmar-contacts.csv', lines.join('\n'), 'text/csv');
+    };
+
+    function parseCsv(text) {
+      const rows = text.trim().split(/\r?\n/);
+      if (rows.length < 2) return [];
+      const headers = rows[0].split(',').map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+      return rows.slice(1).map(line => {
+        const vals = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (vals[i] || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim(); });
+        return obj;
+      });
+    }
+
+    importBtn.onclick = () => { importForm.reset(); importDialog.showModal(); };
+    importForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const file = importFile.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const parsed = file.name.toLowerCase().endsWith('.json') ? JSON.parse(text) : parseCsv(text);
+      const list = Array.isArray(parsed) ? parsed : (parsed.contacts || []);
+      const res = await fetch('/api/contacts/import', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ mode: importMode.value, contacts: list })
+      });
+      if (!res.ok) return alert('Import failed.');
+      importDialog.close();
+      await loadContacts();
+    };
+
+    syncAdminUI();
+    loadContacts();
+  </script>
+</body>
+</html>
