@@ -5,33 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BMAR 6th Batch — Contact Directory</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --danger:#ef4444; }
+    :root {
+      --bg:#0b1220; --surface:#131c31; --card:#17223a; --line:#29395b;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --accent-dark:#082f49;
+      --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+    }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1040px; margin:0 auto; padding:16px; }
+    .wrap { max-width:1160px; margin:0 auto; padding:16px; }
     header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:16px; }
-    h1 { margin:0; font-size:1.35rem; }
-    .sub { color:var(--muted); font-size:0.85rem; }
+    h1 { margin:0; font-size:1.4rem; letter-spacing:.2px; }
+    .sub { color:var(--muted); font-size:0.84rem; }
     .bar, .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); padding:9px 12px; background:var(--card); color:var(--text); }
-    input, select { min-width:160px; }
-    button { cursor:pointer; font-weight:600; }
-    button.primary { background:var(--accent); color:#082f49; border-color:transparent; }
+    input, select, textarea, button {
+      font:inherit; border-radius:9px; border:1px solid var(--line);
+      padding:8px 12px; background:var(--surface); color:var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline:2px solid rgba(56,189,248,.45); }
+    button { cursor:pointer; font-weight:600; font-size:0.88rem; }
+    button:hover { border-color:var(--accent); }
+    button.primary { background:var(--accent); color:var(--accent-dark); border-color:transparent; }
     button.danger { background:var(--danger); color:#fff; border-color:transparent; }
-    .badge { font-size:0.78rem; padding:4px 8px; border-radius:999px; background:#052e16; color:#86efac; border:1px solid #166534; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px; margin-top:14px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:6px; }
-    .card h3 { margin:0; font-size:1.05rem; }
-    .pill { display:inline-block; width:fit-content; font-size:0.75rem; padding:2px 8px; border-radius:999px; background:#0c4a6e; color:#bae6fd; }
+    button.small { padding:5px 9px; font-size:0.8rem; }
+    .badge { font-size:0.75rem; padding:4px 9px; border-radius:999px; background:#052e16; color:#86efac; border:1px solid #166534; }
+    .badge-em { background:#450a0a; color:#fca5a5; border-color:#991b1b; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .chip { background:var(--surface); border:1px solid var(--line); color:var(--muted); padding:5px 11px; border-radius:999px; font-size:0.82rem; cursor:pointer; }
+    .chip.active { background:var(--accent); color:var(--accent-dark); border-color:transparent; font-weight:700; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; margin-top:14px; }
+    .card {
+      background:var(--card); border:1px solid var(--line); border-radius:14px;
+      padding:14px; display:flex; flex-direction:column; gap:8px; position:relative;
+    }
+    .card.emergency { border-color:#7f1d1d; }
+    .card-top { display:flex; gap:12px; align-items:center; }
+    .avatar {
+      width:58px; height:58px; border-radius:12px; object-fit:cover; flex-shrink:0;
+      background:#0c4a6e; color:#bae6fd; display:grid; place-items:center;
+      font-weight:800; font-size:1.1rem; border:1px solid var(--line);
+    }
+    .card h3 { margin:0; font-size:1.03rem; }
+    .pill { display:inline-block; font-size:0.72rem; padding:2px 8px; border-radius:999px; background:#0c4a6e; color:#bae6fd; margin-right:4px; }
+    .meta { font-size:0.84rem; color:#cbd5e1; line-height:1.45; }
+    .meta div { display:flex; gap:6px; align-items:center; word-break:break-word; }
     a { color:var(--accent); text-decoration:none; }
+    .quick-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+    .quick-links a, .quick-links button {
+      font-size:0.78rem; padding:5px 9px; border-radius:8px; border:1px solid var(--line);
+      background:var(--surface); color:var(--text); font-weight:600;
+    }
+    .star-btn { position:absolute; top:10px; right:10px; background:transparent; border:none; font-size:1.1rem; padding:2px 6px; }
     table { width:100%; border-collapse:collapse; margin-top:14px; background:var(--card); border-radius:12px; overflow:hidden; }
-    th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:0.9rem; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:0.88rem; }
     .hidden { display:none !important; }
-    dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); max-width:460px; width:92%; }
-    dialog::backdrop { background:rgba(0,0,0,.65); }
-    .form-col { display:flex; flex-direction:column; gap:10px; }
-    .msg { margin-top:10px; font-size:0.9rem; color:#fde68a; }
-    @media (max-width:680px) { .desktop-only { display:none; } }
+    dialog { border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); max-width:520px; width:94%; max-height:92vh; overflow:auto; }
+    dialog::backdrop { background:rgba(0,0,0,.7); }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .form-grid .full { grid-column:1 / -1; }
+    .photo-box { display:flex; gap:12px; align-items:center; background:var(--surface); padding:10px; border-radius:10px; border:1px dashed var(--line); }
+    .preview-box { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:0.84rem; max-height:180px; overflow:auto; }
+    .log-row { border-bottom:1px solid var(--line); padding:7px 0; font-size:0.84rem; }
+    @media (max-width:680px) { .desktop-only { display:none; } .form-grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -39,13 +73,14 @@
     <header>
       <div>
         <h1>BMAR 6th Batch Directory</h1>
-        <div class="sub">Shared MongoDB cloud directory</div>
+        <div class="sub">Mobile & desktop contact hub • <span id="syncInfo">Connecting...</span></div>
       </div>
       <div class="actions">
         <span id="statusBadge" class="badge">Live DB</span>
         <button id="viewToggle" class="desktop-only">Table View</button>
-        <button id="exportCsvBtn">Export CSV</button>
-        <button id="exportJsonBtn">Export JSON</button>
+        <button id="exportCsvBtn">CSV</button>
+        <button id="exportJsonBtn">JSON</button>
+        <button id="auditBtn" class="hidden">Audit Log</button>
         <button id="importBtn" class="hidden">Import</button>
         <button id="addBtn" class="primary hidden">+ Add Contact</button>
         <button id="loginBtn" class="primary">Admin Login</button>
@@ -54,75 +89,131 @@
     </header>
 
     <div class="bar">
-      <input id="searchInput" type="search" placeholder="Search name, role, phone, email..." style="flex:1;min-width:220px;" />
-      <select id="categoryFilter"><option value="">All Categories</option></select>
+      <input id="searchInput" type="search" placeholder="Search name, cadet no, ship/agency, city, phone..." style="flex:1;min-width:220px;" />
+      <select id="wingFilter"><option value="">All Wings</option></select>
+      <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;cursor:pointer;">
+        <input type="checkbox" id="favOnly" /> Pinned Only
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;cursor:pointer;">
+        <input type="checkbox" id="emOnly" /> Emergency
+      </label>
     </div>
+    <div id="wingChips" class="chips"></div>
 
-    <div id="statusMsg" class="msg"></div>
     <div id="cardsView" class="grid"></div>
     <div id="tableWrap" class="hidden desktop-only">
       <table>
-        <thead><tr><th>Name</th><th>Category</th><th>Role</th><th>Phone</th><th>Email</th><th class="admin-col hidden">Actions</th></tr></thead>
+        <thead>
+          <tr><th>Name</th><th>Wing / Rank</th><th>Cadet No.</th><th>Ship / Company</th><th>Phone</th><th>Actions</th></tr>
+        </thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
   </div>
 
+  <!-- Admin Login -->
   <dialog id="loginDialog">
-    <form id="loginForm" class="form-col">
-      <h3>Admin Login</h3>
-      <input name="username" placeholder="Username" required />
-      <input name="password" type="password" placeholder="Password" required />
-      <div class="actions">
+    <form id="loginForm" class="form-grid">
+      <h3 class="full" style="margin:0;">Admin Login</h3>
+      <input class="full" name="username" placeholder="Username" required />
+      <input class="full" name="password" type="password" placeholder="Password" required />
+      <div class="actions full">
         <button type="submit" class="primary">Sign In</button>
         <button type="button" onclick="loginDialog.close()">Cancel</button>
       </div>
     </form>
   </dialog>
 
+  <!-- Add / Edit Contact -->
   <dialog id="contactDialog">
-    <form id="contactForm" class="form-col">
-      <h3 id="contactDialogTitle">Add Contact</h3>
+    <form id="contactForm" class="form-grid">
+      <h3 id="contactDialogTitle" class="full" style="margin:0;">Add Contact</h3>
       <input type="hidden" name="id" />
+
+      <!-- Optional Photo Card -->
+      <div class="photo-box full">
+        <img id="photoPreview" class="avatar hidden" alt="Preview" />
+        <div id="photoPlaceholder" class="avatar">PH</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+          <input type="file" id="photoFile" accept="image/*" style="padding:5px;font-size:0.8rem;" />
+          <div style="display:flex;gap:6px;">
+            <input type="url" id="photoUrl" placeholder="Or paste optional photo URL" style="flex:1;font-size:0.8rem;padding:6px 9px;" />
+            <button type="button" class="small" id="clearPhotoBtn">Clear</button>
+          </div>
+        </div>
+      </div>
+
       <input name="name" placeholder="Full Name *" required />
-      <input name="category" placeholder="Category (Deck, Engine, Faculty, Admin...)" />
-      <input name="role" placeholder="Role / Rank" />
-      <input name="phone" placeholder="Phone" />
-      <input name="email" type="email" placeholder="Email" />
-      <textarea name="notes" rows="2" placeholder="Notes"></textarea>
-      <div class="actions">
-        <button type="submit" class="primary">Save</button>
+      <input name="wing" placeholder="Wing (Deck, Engine, Faculty...)" value="Deck" />
+      <input name="rank" placeholder="Rank / Role" />
+      <input name="cadetNo" placeholder="Cadet / ID No." />
+      <input name="phone" placeholder="Phone (+880...)" />
+      <input name="whatsapp" placeholder="WhatsApp (+880...)" />
+      <input class="full" name="email" type="email" placeholder="Email" />
+      <input name="vesselOrCompany" placeholder="Ship / Manning Agency" />
+      <input name="portCity" placeholder="Port / City" />
+      <textarea class="full" name="notes" rows="2" placeholder="Notes"></textarea>
+      <label class="full" style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
+        <input type="checkbox" name="isEmergency" /> Mark as Emergency / Key Contact
+      </label>
+
+      <div class="actions full">
+        <button type="submit" class="primary">Save Contact</button>
         <button type="button" onclick="contactDialog.close()">Cancel</button>
       </div>
     </form>
   </dialog>
 
+  <!-- Import with Dry-Run Preview -->
   <dialog id="importDialog">
-    <form id="importForm" class="form-col">
-      <h3>Import CSV or JSON</h3>
-      <input type="file" id="importFile" accept=".csv,.json,application/json,text/csv" required />
+    <form id="importForm" class="form-grid">
+      <h3 class="full" style="margin:0;">Import CSV / JSON (With Preview)</h3>
+      <div class="full actions">
+        <button type="button" class="small" id="templateBtn">Download CSV Template</button>
+      </div>
+      <input class="full" type="file" id="importFile" accept=".csv,.json,application/json,text/csv" required />
       <select id="importMode">
         <option value="merge">Merge (keep existing)</option>
         <option value="replace">Replace (overwrite directory)</option>
       </select>
-      <div class="actions">
-        <button type="submit" class="primary">Import</button>
+      <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;">
+        <input type="checkbox" id="skipDupes" checked /> Skip duplicates (phone/email)
+      </label>
+      <div id="importPreview" class="preview-box full hidden"></div>
+      <div class="actions full">
+        <button type="submit" class="primary" id="commitImportBtn" disabled>Confirm Import</button>
         <button type="button" onclick="importDialog.close()">Cancel</button>
       </div>
     </form>
   </dialog>
 
+  <!-- Audit Log -->
+  <dialog id="auditDialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">Admin Audit Log</h3>
+      <button type="button" class="small" onclick="auditDialog.close()">Close</button>
+    </div>
+    <div id="auditList"></div>
+  </dialog>
+
   <script>
     const TOKEN_KEY = 'bmar_admin_token';
+    const FAV_KEY = 'bmar_fav_ids';
     let contacts = [];
+    let pendingImport = [];
+    let currentPhotoData = '';
     let tableMode = false;
 
     const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
     const isAdmin = () => Boolean(getToken());
     const authHeaders = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` });
-
-    function setMsg(text) { document.getElementById('statusMsg').textContent = text || ''; }
-    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    const getFavs = () => new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('');
+    const waLink = (num) => {
+      const clean = String(num || '').replace(/\D/g, '');
+      return clean ? `https://wa.me/${clean}` : '';
+    };
 
     function syncAdminUI() {
       const admin = isAdmin();
@@ -130,75 +221,173 @@
       logoutBtn.classList.toggle('hidden', !admin);
       addBtn.classList.toggle('hidden', !admin);
       importBtn.classList.toggle('hidden', !admin);
-      document.querySelectorAll('.admin-col').forEach(el => el.classList.toggle('hidden', !admin));
+      auditBtn.classList.toggle('hidden', !admin);
+    }
+
+    window.toggleFav = (id) => {
+      const favs = getFavs();
+      favs.has(id) ? favs.delete(id) : favs.add(id);
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+      render();
+    };
+
+    window.downloadVCard = (id) => {
+      const c = contacts.find(x => x.id === id);
+      if (!c) return;
+      const vcf = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${c.name}`,
+        `ORG:${c.vesselOrCompany || 'BMAR 6th Batch'}`,
+        `TITLE:${[c.rank, c.wing].filter(Boolean).join(' - ')}`,
+        c.phone ? `TEL;TYPE=CELL:${c.phone}` : '',
+        c.email ? `EMAIL:${c.email}` : '',
+        c.notes ? `NOTE:${c.notes} ${c.cadetNo ? '(ID: ' + c.cadetNo + ')' : ''}`.trim() : '',
+        'END:VCARD'
+      ].filter(Boolean).join('\r\n');
+      downloadFile(`${c.name.replace(/[^a-z0-9]+/gi, '_')}.vcf`, vcf, 'text/vcard');
+    };
+
+    function renderAvatar(c) {
+      if (c.photoData) {
+        return `<img class="avatar" src="${esc(c.photoData)}" alt="${esc(c.name)}" loading="lazy" />`;
+      }
+      return `<div class="avatar">${esc(initials(c.name))}</div>`;
     }
 
     function filteredContacts() {
       const q = searchInput.value.trim().toLowerCase();
-      const cat = categoryFilter.value;
-      return contacts.filter(c => {
-        if (cat && c.category !== cat) return false;
-        if (!q) return true;
-        return [c.name, c.category, c.role, c.phone, c.email, c.notes].some(v => String(v || '').toLowerCase().includes(q));
+      const wing = wingFilter.value;
+      const favs = getFavs();
+      return contacts
+        .filter(c => {
+          if (wing && c.wing !== wing) return false;
+          if (favOnly.checked && !favs.has(c.id)) return false;
+          if (emOnly.checked && !c.isEmergency) return false;
+          if (!q) return true;
+          return [c.name, c.wing, c.rank, c.cadetNo, c.vesselOrCompany, c.portCity, c.phone, c.email, c.notes]
+            .some(v => String(v || '').toLowerCase().includes(q));
+        })
+        .sort((a, b) => Number(favs.has(b.id)) - Number(favs.has(a.id)));
+    }
+
+    function renderWings() {
+      const current = wingFilter.value;
+      const wings = [...new Set(contacts.map(c => c.wing).filter(Boolean))].sort();
+      wingFilter.innerHTML = '<option value="">All Wings</option>' + wings.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
+      wingFilter.value = wings.includes(current) ? current : '';
+
+      wingChips.innerHTML = [`<span class="chip ${!wingFilter.value ? 'active' : ''}" data-wing="">All (${contacts.length})</span>`]
+        .concat(wings.map(w => `<span class="chip ${wingFilter.value === w ? 'active' : ''}" data-wing="${esc(w)}">${esc(w)}</span>`))
+        .join('');
+      wingChips.querySelectorAll('.chip').forEach(ch => ch.onclick = () => {
+        wingFilter.value = ch.dataset.wing;
+        render();
       });
     }
 
-    function renderCategories() {
-      const current = categoryFilter.value;
-      const cats = [...new Set(contacts.map(c => c.category).filter(Boolean))].sort();
-      categoryFilter.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      categoryFilter.value = cats.includes(current) ? current : '';
-    }
-
     function render() {
-      renderCategories();
+      renderWings();
       const rows = filteredContacts();
       const admin = isAdmin();
+      const favs = getFavs();
 
       cardsView.classList.toggle('hidden', tableMode);
       tableWrap.classList.toggle('hidden', !tableMode);
 
-      cardsView.innerHTML = rows.map(c => `
-        <article class="card">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:start;">
-            <h3>${esc(c.name)}</h3>
-            <span class="pill">${esc(c.category || 'General')}</span>
+      cardsView.innerHTML = rows.map(c => {
+        const wa = waLink(c.whatsapp || c.phone);
+        return `
+        <article class="card ${c.isEmergency ? 'emergency' : ''}">
+          <button class="star-btn" title="Pin contact" onclick="toggleFav('${esc(c.id)}')">${favs.has(c.id) ? '★' : '☆'}</button>
+          <div class="card-top">
+            ${renderAvatar(c)}
+            <div>
+              <h3>${esc(c.name)}</h3>
+              <div style="margin-top:4px;">
+                <span class="pill">${esc(c.wing)}</span>
+                ${c.isEmergency ? '<span class="pill badge-em">Emergency</span>' : ''}
+              </div>
+              ${c.rank || c.cadetNo ? `<div class="sub">${esc([c.rank, c.cadetNo].filter(Boolean).join(' • '))}</div>` : ''}
+            </div>
           </div>
-          ${c.role ? `<div class="sub">${esc(c.role)}</div>` : ''}
-          ${c.phone ? `<div><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>` : ''}
-          ${c.email ? `<div><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ''}
-          ${c.notes ? `<div class="sub">${esc(c.notes)}</div>` : ''}
-          ${admin ? `<div class="actions" style="margin-top:6px;">
-            <button onclick="openEdit('${esc(c.id)}')">Edit</button>
-            <button class="danger" onclick="removeContact('${esc(c.id)}')">Delete</button>
-          </div>` : ''}
-        </article>
-      `).join('') || '<p class="sub">No matching contacts.</p>';
+          <div class="meta">
+            ${c.vesselOrCompany ? `<div><strong>Org/Ship:</strong> ${esc(c.vesselOrCompany)}</div>` : ''}
+            ${c.portCity ? `<div><strong>Port/City:</strong> ${esc(c.portCity)}</div>` : ''}
+            ${c.phone ? `<div><strong>Phone:</strong> <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>` : ''}
+            ${c.email ? `<div><strong>Email:</strong> <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ''}
+            ${c.notes ? `<div class="sub">${esc(c.notes)}</div>` : ''}
+          </div>
+          <div class="quick-links">
+            ${c.phone ? `<a href="tel:${esc(c.phone)}">Call</a>` : ''}
+            ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+            ${c.email ? `<a href="mailto:${esc(c.email)}">Email</a>` : ''}
+            <button onclick="downloadVCard('${esc(c.id)}')">.vcf</button>
+            ${admin ? `<button onclick="openEdit('${esc(c.id)}')">Edit</button><button class="danger" onclick="removeContact('${esc(c.id)}')">Delete</button>` : ''}
+          </div>
+        </article>`;
+      }).join('') || '<p class="sub">No matching contacts.</p>';
 
       tableBody.innerHTML = rows.map(c => `
         <tr>
-          <td>${esc(c.name)}</td>
-          <td>${esc(c.category)}</td>
-          <td>${esc(c.role)}</td>
+          <td><strong>${esc(c.name)}</strong>${c.isEmergency ? ' <span class="pill badge-em">EM</span>' : ''}</td>
+          <td>${esc(c.wing)} / ${esc(c.rank)}</td>
+          <td>${esc(c.cadetNo)}</td>
+          <td>${esc(c.vesselOrCompany)}</td>
           <td>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}</td>
-          <td>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</td>
-          <td class="admin-col ${admin ? '' : 'hidden'}">
-            <button onclick="openEdit('${esc(c.id)}')">Edit</button>
-            <button class="danger" onclick="removeContact('${esc(c.id)}')">Delete</button>
+          <td class="actions">
+            <button class="small" onclick="downloadVCard('${esc(c.id)}')">.vcf</button>
+            ${admin ? `<button class="small" onclick="openEdit('${esc(c.id)}')">Edit</button><button class="small danger" onclick="removeContact('${esc(c.id)}')">Del</button>` : ''}
           </td>
         </tr>
       `).join('');
     }
 
     async function loadContacts() {
-      setMsg('Syncing...');
-      const res = await fetch('/api/contacts');
-      if (!res.ok) return setMsg('Could not load contacts from database.');
-      contacts = await res.json();
-      setMsg('');
-      render();
+      try {
+        const res = await fetch('/api/contacts');
+        if (!res.ok) throw new Error();
+        contacts = await res.json();
+        syncInfo.textContent = `${contacts.length} contacts • Synced ${new Date().toLocaleTimeString()}`;
+        render();
+      } catch {
+        syncInfo.textContent = 'Connection error';
+      }
     }
 
+    // Optional photo compression (~320px JPEG)
+    function setPhotoPreview(src) {
+      currentPhotoData = src || '';
+      photoPreview.src = currentPhotoData;
+      photoPreview.classList.toggle('hidden', !currentPhotoData);
+      photoPlaceholder.classList.toggle('hidden', Boolean(currentPhotoData));
+    }
+
+    photoFile.onchange = () => {
+      const file = photoFile.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 320;
+          const scale = Math.min(max / img.width, max / img.height, 1);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          setPhotoPreview(canvas.toDataURL('image/jpeg', 0.78));
+          photoUrl.value = '';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    photoUrl.oninput = () => setPhotoPreview(photoUrl.value.trim());
+    clearPhotoBtn.onclick = () => { photoFile.value = ''; photoUrl.value = ''; setPhotoPreview(''); };
+
+    // Auth & Controls
     loginBtn.onclick = () => { loginForm.reset(); loginDialog.showModal(); };
     loginForm.onsubmit = async (e) => {
       e.preventDefault();
@@ -207,6 +396,16 @@
       const out = await res.json();
       if (!res.ok) return alert(out.error || 'Login failed');
       sessionStorage.setItem(TOKEN_KEY, out.token);
+      loginDialog.close();
+      syncAdminUI();
+      render();
+    };
+    logoutBtn.onclick = () => { sessionStorage.removeItem(TOKEN_KEY); syncAdminUI(); render(); };
+    viewToggle.onclick = () => { tableMode = !tableMode; viewToggle.textContent = tableMode ? 'Card View' : 'Table View'; render(); };
+    searchInput.oninput = render;
+    wingFilter.onchange = render;
+    favOnly.onchange = render;
+    emOnly.onchange = renderssionStorage.setItem(TOKEN_KEY, out.token);
       loginDialog.close();
       syncAdminUI();
       render();
