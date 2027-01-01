@@ -1,234 +1,284 @@
 require('dotenv').config();
-const express = require('express');
-const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
+
 const crypto = require('crypto');
 const path = require('path');
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 
 const app = express();
-app.set('trust proxy', 1);
-app.use(express.json({ limit: '8mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+const PORT = Number(process.env.PORT) || 3000;
+const MONGODB_URI = process.env.MONGODB_URI || '';
+const ADMIN_USER = process.env.ADMIN_USER || '';
+const ADMIN_PASS = process.env.ADMIN_PASS || '';
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 
-app.use('/api', (_req, res, next) => {
-  res.set('Cache-Control', 'no-store');
-  next();
-});
+if (!process.env.JWT_SECRET) {
+  console.warn('Warning: JWT_SECRET is not set. Generated a temporary secret (admin sessions reset on restart).');
+}
+if (!ADMIN_USER || !ADMIN_PASS) {
+  console.warn('Warning: ADMIN_USER or ADMIN_PASS is not set. Admin login will remain disabled until configured.');
+}
 
-const ADMIN_USER = (process.env.ADMIN_USER || 'AdminBMAR').trim();
-const ADMIN_PASS = (process.env.ADMIN_PASS || 'SixthBatch').trim();
-const JWT_SECRET = (process.env.JWT_SECRET || '').trim() || 'dev-secret-change-in-render';
-const MAX_FEATURED = 20;
-const MAX_PHONES = 10;
+// ---------------------------------------------------------------------------
+// Shared Taxonomy (mirrored in public/index.html)
+// ---------------------------------------------------------------------------
+const DEPARTMENTS = [
+  { key: 'deck_nautical', label: 'Deck / Nautical', aliases: ['deck', 'nautical', 'navigation', 'nav', 'bridge'] },
+  { key: 'marine_engineering', label: 'Marine Engineering', aliases: ['marine eng', 'engineering', 'engine', 'machinery'] },
+  { key: 'administration', label: 'Academy Admin', aliases: ['admin', 'administration', 'commandant', 'adjutant', 'office'] },
+  { key: 'academic', label: 'Academic / General', aliases: ['academic', 'instructor', 'faculty', 'general', 'lecture'] },
+  { key: 'crewing_shipping', label: 'Shipping / Manning', aliases: ['shipping', 'manning', 'crewing', 'operations', 'hr'] },
+  { key: 'other', label: 'Other', aliases: [] },
+];
 
-// Timing-safe password check
-const SALT = crypto.randomBytes(16).toString('hex');
-const ADMIN_PASS_HASH = crypto.scryptSync(ADMIN_PASS, SALT, 64);
+const CATEGORIES = [
+  { key: 'cadet', label: 'Cadets', aliases: ['cadet', 'batch', 'student', '6th'] },
+  { key: 'faculty', label: 'Faculty & Instructors', aliases: ['faculty', 'instructor', 'teacher', 'lecturer', 'captain', 'chief'] },
+  { key: 'staff', label: 'Academy Staff', aliases: ['staff', 'admin', 'office', 'official'] },
+  { key: 'shipping_company', label: 'Shipping Companies', aliases: ['shipping', 'company', 'owner', 'vessel', 'line'] },
+  { key: 'manning_agency', label: 'Manning Agencies', aliases: ['manning', 'crewing', 'agency', 'recruiter'] },
+  { key: 'emergency', label: 'Emergency', aliases: ['emergency', 'urgent', 'medical', 'hospital', 'security', 'fire'] },
+  { key: 'alumni', label: 'Alumni / Seniors', aliases: ['alumni', 'senior', 'ex-cadet'] },
+  { key: 'other', label: 'Other', aliases: [] },
+];
 
-function verifyPassword(input) {
-  try {
-    const hash = crypto.scryptSync(String(input || ''), SALT, 64);
-    return crypto.timingSafeEqual(hash, ADMIN_PASS_HASH);
-  } catch {
-    return false;
+const VALID_DEPT_KEYS = new Set(DEPARTMENTS.map((d) => d.key));
+const VALID_CAT_KEYS = new Set(CATEGORIES.map((c) => c.key));
+
+// ---------------------------------------------------------------------------
+// Helpers & Sanitizers
+// ---------------------------------------------------------------------------
+const escapeRegex = (s = '') => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const isValidId = (id) => typeof id === 'string' && /^[a-fA-F0-9]{24}$/.test(id) && mongoose.isValidObjectId(id);
+
+function timingSafeEqualStr(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a || '')).digest();
+  const hb = crypto.createHash('sha256').update(String(b || '')).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function normalizeDeptKey(val = '') {
+  const s = String(val || '').trim().toLowerCase();
+  if (!s) return '';
+  if (VALID_DEPT_KEYS.has(s)) return s;
+  const hit = DEPARTMENTS.find(
+    (d) => d.label.toLowerCase() === s || d.aliases.some((a) => s.includes(a))
+  );
+  return hit ? hit.key : 'other';
+}
+
+function normalizeCatKey(val = '', isEmergency = false) {
+  const s = String(val || '').trim().toLowerCase();
+  if (!s) return isEmergency ? 'emergency' : 'other';
+  if (VALID_CAT_KEYS.has(s)) return s;
+  const hit = CATEGORIES.find(
+    (c) => c.label.toLowerCase() === s || c.aliases.some((a) => s.includes(a))
+  );
+  return hit ? hit.key : 'other';
+}
+
+function normalizePhoneKey(raw = '') {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length < 6) return '';
+  if (digits.startsWith('880') && digits.length >= 13) return digits.slice(3);
+  if (digits.startsWith('0') && digits.length === 11) return digits.slice(1);
+  return digits;
+}
+
+function cleanPhoto(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s) && s.length <= 2000) return s;
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s) && s.length <= 450000) {
+    return s.replace(/\s+/g, '');
   }
+  return '';
 }
 
-// Simple in-memory rate limiters
-function getClientIp(req) {
-  return (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.ip || 'unknown';
+function cleanPhones(input, fallbackPhone = '') {
+  const out = [];
+  const seen = new Set();
+  const list = Array.isArray(input) ? input : [];
+  for (const item of list) {
+    const number = String(typeof item === 'object' && item !== null ? item.number : item || '').trim().slice(0, 40);
+    const label = String(typeof item === 'object' && item !== null ? item.label || 'Mobile' : 'Mobile').trim().slice(0, 20) || 'Mobile';
+    if (!number) continue;
+    const key = normalizePhoneKey(number) || number.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ label, number });
+  }
+  if (!out.length && fallbackPhone) {
+    const num = String(fallbackPhone).trim().slice(0, 40);
+    if (num) out.push({ label: 'Mobile', number: num });
+  }
+  return out;
 }
 
-function makeLimiter(maxAttempts, windowMs, message) {
-  const buckets = new Map();
+function cleanTags(input) {
+  const arr = Array.isArray(input)
+    ? input
+    : typeof input === 'string'
+      ? input.split(',')
+      : [];
+  const out = [];
+  const seen = new Set();
+  for (const raw of arr) {
+    const tag = String(raw || '').trim().slice(0, 28);
+    const key = tag.toLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+
+function parseDateOrNull(val) {
+  if (!val) return null;
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function buildContactPayload(body = {}, { allowFeatured = false, fallbackCat = 'other', fallbackDept = '' } = {}) {
+  const isEmergency = Boolean(body.isEmergency ?? body.emergency);
+  const deptRaw = body.department !== undefined ? body.department : fallbackDept;
+  const department = deptRaw ? normalizeDeptKey(deptRaw) : '';
+  const departmentOther = department === 'other'
+    ? String(body.departmentOther || (VALID_DEPT_KEYS.has(String(deptRaw).toLowerCase()) ? '' : deptRaw) || '').trim().slice(0, 60)
+    : '';
+  const category = body.category !== undefined && String(body.category).trim() !== ''
+    ? normalizeCatKey(body.category, isEmergency)
+    : normalizeCatKey(fallbackCat, isEmergency);
+
+  const data = {
+    name: String(body.name || '').trim().slice(0, 120),
+    wing: String(body.wing || '').trim().slice(0, 60),
+    rank: String(body.rank || '').trim().slice(0, 80),
+    cadetNo: String(body.cadetNo || '').trim().slice(0, 40),
+    phones: cleanPhones(body.phones, body.phone),
+    whatsapp: String(body.whatsapp || '').trim().slice(0, 40),
+    email: String(body.email || '').trim().slice(0, 120),
+    company: String(body.company || '').trim().slice(0, 140),
+    portCity: String(body.portCity || '').trim().slice(0, 100),
+    notes: String(body.notes || '').trim().slice(0, 1500),
+    photo: cleanPhoto(body.photo ?? body.photoUrl),
+    isEmergency,
+    category,
+    department,
+    departmentOther,
+    tags: cleanTags(body.tags),
+  };
+
+  if (allowFeatured) {
+    data.isFeatured = Boolean(body.isFeatured ?? body.featured);
+    const ord = Number(body.featuredOrder);
+    data.featuredOrder = Number.isFinite(ord) ? Math.max(0, Math.min(9999, Math.floor(ord))) : 999;
+    data.featuredLabel = String(body.featuredLabel || '').trim().slice(0, 36);
+    data.featuredUntil = parseDateOrNull(body.featuredUntil);
+  }
+
+  return data;
+}
+
+function serializeContact(doc) {
+  const obj = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+  const isEmergency = Boolean(obj.isEmergency ?? obj.emergency);
+  const isFeaturedRaw = Boolean(obj.isFeatured ?? obj.featured);
+  const featuredUntil = obj.featuredUntil ? new Date(obj.featuredUntil) : null;
+  const isExpired = Boolean(featuredUntil && !Number.isNaN(featuredUntil.getTime()) && featuredUntil.getTime() <= Date.now());
+  const phones = cleanPhones(obj.phones, obj.phone);
+  const category = obj.category ? normalizeCatKey(obj.category, isEmergency) : (isEmergency ? 'emergency' : 'other');
+  const department = obj.department ? normalizeDeptKey(obj.department) : '';
+
   return {
-    check(req, res, next) {
-      const ip = getClientIp(req);
-      const now = Date.now();
-      let entry = buckets.get(ip);
-      if (!entry || now > entry.resetAt) {
-        entry = { count: 0, resetAt: now + windowMs };
-      }
-      if (entry.count >= maxAttempts) {
-        return res.status(429).json({ error: message });
-      }
-      req._rateCtx = { ip, entry, buckets };
-      next();
-    },
-    hit(req) {
-      if (!req._rateCtx) return;
-      req._rateCtx.entry.count += 1;
-      req._rateCtx.buckets.set(req._rateCtx.ip, req._rateCtx.entry);
-    },
-    reset(req) {
-      if (!req._rateCtx) return;
-      req._rateCtx.buckets.delete(req._rateCtx.ip);
-    }
+    id: String(obj._id),
+    name: obj.name || '',
+    wing: obj.wing || '',
+    rank: obj.rank || '',
+    cadetNo: obj.cadetNo || '',
+    phones,
+    whatsapp: obj.whatsapp || '',
+    email: obj.email || '',
+    company: obj.company || '',
+    portCity: obj.portCity || '',
+    notes: obj.notes || '',
+    photo: cleanPhoto(obj.photo || obj.photoUrl || ''),
+    isEmergency,
+    isFeatured: isFeaturedRaw,
+    isCurrentlyFeatured: isFeaturedRaw && !isExpired,
+    featuredOrder: Number.isFinite(Number(obj.featuredOrder)) ? Number(obj.featuredOrder) : 999,
+    featuredLabel: obj.featuredLabel || '',
+    featuredUntil: featuredUntil && !Number.isNaN(featuredUntil.getTime()) ? featuredUntil.toISOString() : null,
+    category,
+    department,
+    departmentOther: department === 'other' ? (obj.departmentOther || '') : '',
+    tags: Array.isArray(obj.tags) ? obj.tags : [],
+    createdAt: obj.createdAt || null,
+    updatedAt: obj.updatedAt || null,
   };
 }
 
-const loginLimiter = makeLimiter(10, 15 * 60 * 1000, 'Too many attempts. Please wait 15 minutes and try again.');
-const submitLimiter = makeLimiter(15, 15 * 60 * 1000, 'Too many submissions right now. Please wait a few minutes and try again.');
-
-const SEED_CONTACTS = [
+// ---------------------------------------------------------------------------
+// Mongoose Schemas (strict: false keeps any legacy fields intact)
+// ---------------------------------------------------------------------------
+const phoneSchema = new mongoose.Schema(
   {
-    name: 'Captain Md Shahed Sattar',
-    wing: 'Command',
-    rank: 'Commandant',
-    cadetNo: '',
-    phones: [{ label: 'Mobile', number: '+8801324764800', hasWhatsApp: true }],
-    phone: '+8801324764800',
-    whatsapp: '+8801324764800',
-    email: 'commandant@macademyrangpur.gov.bd',
-    vesselOrCompany: 'Bangladesh Marine Academy, Rangpur',
-    portCity: 'Pirganj, Rangpur',
-    notes: '',
-    isEmergency: true,
-    isFeatured: true,
-    photoData: ''
-  },
-  {
-    name: 'Cadet Arif Mahmud',
-    wing: 'Deck',
-    rank: 'Senior Cadet',
-    cadetNo: 'BMAR-06-001',
-    phones: [{ label: 'Mobile', number: '+8801711000001', hasWhatsApp: true }],
-    phone: '+8801711000001',
-    whatsapp: '+8801711000001',
-    email: 'arif.bmar6@example.com',
-    vesselOrCompany: 'Seeking Sea-Phase',
-    portCity: 'Rangpur',
-    notes: 'BMAR 6th Batch',
-    isEmergency: false,
-    isFeatured: true,
-    photoData: ''
-  },
-  {
-    name: 'Cadet Nabila Rahman',
-    wing: 'Engine',
-    rank: 'Senior Cadet',
-    cadetNo: 'BMAR-06-002',
-    phones: [{ label: 'Mobile', number: '+8801711000002', hasWhatsApp: true }],
-    phone: '+8801711000002',
-    whatsapp: '+8801711000002',
-    email: 'nabila.bmar6@example.com',
-    vesselOrCompany: 'Bangladesh Marine Academy, Rangpur',
-    portCity: 'Dhaka',
-    notes: 'BMAR 6th Batch',
-    isEmergency: false,
-    isFeatured: true,
-    photoData: ''
-  },
-  {
-    name: 'Cadet Tanvir Hasan',
-    wing: 'Deck',
-    rank: 'Cadet Captain',
-    cadetNo: 'BMAR-06-005',
-    phones: [{ label: 'Mobile', number: '+8801711000005', hasWhatsApp: true }],
-    phone: '+8801711000005',
-    whatsapp: '+8801711000005',
-    email: 'tanvir.bmar6@example.com',
-    vesselOrCompany: 'Batch Coordinator',
-    portCity: 'Chattogram',
-    notes: '',
-    isEmergency: true,
-    isFeatured: true,
-    photoData: ''
-  },
-  {
-    name: 'Cadet Sumaiya Akter',
-    wing: 'Medical',
-    rank: 'First Aid Lead',
-    cadetNo: 'BMAR-06-006',
-    phones: [{ label: 'Mobile', number: '+8801711000006', hasWhatsApp: true }],
-    phone: '+8801711000006',
-    whatsapp: '+8801711000006',
-    email: 'sumaiya.bmar6@example.com',
-    vesselOrCompany: 'Sickbay Liaison',
-    portCity: 'Rangpur',
-    notes: '',
-    isEmergency: true,
-    isFeatured: true,
-    photoData: ''
-  },
-  {
-    name: 'Adjutant Office Desk',
-    wing: 'Admin',
-    rank: 'Administration',
-    cadetNo: 'ADMIN-01',
-    phones: [{ label: 'Office', number: '+8801711000004', hasWhatsApp: false }],
-    phone: '+8801711000004',
-    whatsapp: '',
-    email: 'adjutant.bmar@example.com',
-    vesselOrCompany: 'BMAR Rangpur',
-    portCity: 'Rangpur',
-    notes: 'Official Routing Desk',
-    isEmergency: true,
-    isFeatured: false,
-    photoData: ''
-  }
-];
-
-const phoneEntrySchema = new mongoose.Schema(
-  {
-    label: { type: String, default: 'Mobile', trim: true },
-    number: { type: String, required: true, trim: true },
-    hasWhatsApp: { type: Boolean, default: false }
+    label: { type: String, default: 'Mobile' },
+    number: { type: String, required: true },
   },
   { _id: false }
 );
 
 const contactSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
-    wing: { type: String, default: '', trim: true },
-    rank: { type: String, default: '', trim: true },
-    cadetNo: { type: String, default: '', trim: true },
-    phones: { type: [phoneEntrySchema], default: [] },
-    phone: { type: String, default: '', trim: true },
-    whatsapp: { type: String, default: '', trim: true },
-    email: { type: String, default: '', trim: true },
-    vesselOrCompany: { type: String, default: '', trim: true },
-    portCity: { type: String, default: '', trim: true },
-    notes: { type: String, default: '', trim: true },
-    isEmergency: { type: Boolean, default: false },
-    isFeatured: { type: Boolean, default: false },
-    photoData: { type: String, default: '' }
+    name: { type: String, required: true, trim: true, index: true },
+    wing: { type: String, default: '' },
+    rank: { type: String, default: '' },
+    cadetNo: { type: String, default: '' },
+    phones: { type: [phoneSchema], default: [] },
+    whatsapp: { type: String, default: '' },
+    email: { type: String, default: '' },
+    company: { type: String, default: '' },
+    portCity: { type: String, default: '' },
+    notes: { type: String, default: '' },
+    photo: { type: String, default: '' },
+    isEmergency: { type: Boolean, default: false, index: true },
+    category: { type: String, default: 'other', index: true },
+    department: { type: String, default: '', index: true },
+    departmentOther: { type: String, default: '' },
+    tags: { type: [String], default: [] },
+    isFeatured: { type: Boolean, default: false, index: true },
+    featuredOrder: { type: Number, default: 999 },
+    featuredLabel: { type: String, default: '', maxlength: 36 },
+    featuredUntil: { type: Date, default: null },
   },
-  { timestamps: true }
+  { timestamps: true, strict: false }
 );
 
 const changeRequestSchema = new mongoose.Schema(
   {
-    type: { type: String, enum: ['add', 'edit'], required: true },
-    status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
-    targetId: { type: mongoose.Schema.Types.ObjectId, ref: 'Contact', default: null },
-    proposed: {
-      name: { type: String, required: true, trim: true },
-      rank: { type: String, default: '', trim: true },
-      cadetNo: { type: String, default: '', trim: true },
-      phones: { type: [phoneEntrySchema], default: [] },
-      phone: { type: String, default: '', trim: true },
-      whatsapp: { type: String, default: '', trim: true },
-      email: { type: String, default: '', trim: true },
-      vesselOrCompany: { type: String, default: '', trim: true },
-      portCity: { type: String, default: '', trim: true },
-      notes: { type: String, default: '', trim: true },
-      photoData: { type: String, default: '' }
-    },
-    submittedBy: { type: String, default: '', trim: true },
-    submitterNote: { type: String, default: '', trim: true },
-    reviewedBy: { type: String, default: '', trim: true },
-    reviewedAt: { type: Date, default: null }
+    type: { type: String, enum: ['create', 'update'], required: true },
+    targetId: { type: String, default: '' },
+    targetName: { type: String, default: '' },
+    payload: { type: mongoose.Schema.Types.Mixed, required: true },
+    submittedBy: { type: String, default: 'Anonymous' },
+    message: { type: String, default: '' },
+    status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending', index: true },
+    reviewedBy: { type: String, default: '' },
+    reviewedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
 
 const auditLogSchema = new mongoose.Schema(
   {
-    action: { type: String, required: true },
-    actor: { type: String, default: 'AdminBMAR' },
-    summary: { type: String, required: true }
+    action: { type: String, required: true, index: true },
+    actor: { type: String, default: 'admin' },
+    targetId: { type: String, default: '' },
+    summary: { type: String, default: '' },
+    meta: { type: mongoose.Schema.Types.Mixed, default: null },
   },
   { timestamps: true }
 );
@@ -237,554 +287,609 @@ const Contact = mongoose.model('Contact', contactSchema);
 const ChangeRequest = mongoose.model('ChangeRequest', changeRequestSchema);
 const AuditLog = mongoose.model('AuditLog', auditLogSchema);
 
-const asyncHandler = (fn) => (req, res, next) =>
-  Promise.resolve(fn(req, res, next)).catch(next);
-
-const onlyDigits = (s) => String(s || '').replace(/\D/g, '');
-
-function sanitizePhoto(raw) {
-  const val = String(raw || '').trim();
-  if (!val || val.length > 450000) return '';
-  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(val)) return val;
+async function logAudit(action, actor, summary, targetId = '', meta = null) {
   try {
-    const parsed = new URL(val);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return val;
-  } catch {
-    return '';
+    await AuditLog.create({ action, actor: actor || 'admin', targetId: String(targetId || ''), summary, meta });
+  } catch (err) {
+    console.error('Audit log error:', err.message);
   }
-  return '';
 }
 
-function parseBool(v) {
-  return v === true || String(v || '').trim().toLowerCase() === 'true';
-}
-
-function normalizePhones(body = {}) {
-  const list = [];
-  const seen = new Set();
-
-  const pushEntry = (label, number, hasWhatsApp) => {
-    const num = String(number || '').trim().slice(0, 40);
-    if (!num) return;
-    const digits = onlyDigits(num);
-    if (!digits) return;
-    if (seen.has(digits)) {
-      const existing = list.find((p) => onlyDigits(p.number) === digits);
-      if (existing && hasWhatsApp) existing.hasWhatsApp = true;
-      return;
-    }
-    if (list.length >= MAX_PHONES) return;
-    seen.add(digits);
-    const lbl = String(label || 'Mobile').trim().slice(0, 30) || 'Mobile';
-    list.push({ label: lbl, number: num, hasWhatsApp: Boolean(hasWhatsApp) });
-  };
-
-  if (Array.isArray(body.phones) && body.phones.length > 0) {
-    for (const p of body.phones) {
-      if (!p) continue;
-      if (typeof p === 'string') {
-        pushEntry('Mobile', p, false);
-      } else {
-        pushEntry(p.label, p.number, parseBool(p.hasWhatsApp));
-      }
-    }
-  } else {
-    const rawPhone = String(body.phone || '').trim();
-    const rawWa = String(body.whatsapp || '').trim();
-    const waDigits = onlyDigits(rawWa);
-
-    if (rawPhone) {
-      const parts = rawPhone.split(/[;|]/).map((s) => s.trim()).filter(Boolean);
-      parts.forEach((part, idx) => {
-        const match = part.match(/^([A-Za-z][A-Za-z\s/]{0,20}):\s*(.+)$/);
-        if (match) {
-          const isWa = Boolean(waDigits && onlyDigits(match[2]) === waDigits) || /whatsapp/i.test(match[1]);
-          pushEntry(match[1].trim(), match[2].trim(), isWa);
-        } else {
-          const isWa = Boolean(waDigits && onlyDigits(part) === waDigits);
-          pushEntry(idx === 0 ? 'Mobile' : 'Other', part, isWa);
-        }
-      });
-    }
-
-    if (rawWa && !seen.has(waDigits)) {
-      pushEntry('WhatsApp', rawWa, true);
-    }
-
-    // Optional CSV extras: extraPhones ("Office: +8802...; Home: +8801...") or phone2..phone5
-    const extraRaw = String(body.extraPhones || '').trim();
-    if (extraRaw) {
-      extraRaw.split(/[;|]/).map((s) => s.trim()).filter(Boolean).forEach((part) => {
-        const match = part.match(/^([A-Za-z][A-Za-z\s/]{0,20}):\s*(.+)$/);
-        if (match) {
-          pushEntry(match[1].trim(), match[2].trim(), /whatsapp/i.test(match[1]));
-        } else {
-          pushEntry('Other', part, false);
-        }
-      });
-    }
-    ['phone2', 'phone3', 'phone4', 'phone5'].forEach((k) => {
-      if (body[k]) pushEntry('Other', body[k], false);
-    });
-  }
-
-  return list;
-}
-
-function mirrorPhoneFields(phones) {
-  const primary = phones[0]?.number || '';
-  const waEntry = phones.find((p) => p.hasWhatsApp);
-  return {
-    phones,
-    phone: primary,
-    whatsapp: waEntry ? waEntry.number : ''
-  };
-}
-
-function serializeContact(doc) {
-  const phones = normalizePhones(doc);
-  const mirrored = mirrorPhoneFields(phones);
-  return {
-    id: String(doc._id),
-    name: doc.name || '',
-    wing: doc.wing || doc.category || '',
-    rank: doc.rank || doc.role || '',
-    cadetNo: doc.cadetNo || '',
-    phones: mirrored.phones,
-    phone: mirrored.phone,
-    whatsapp: mirrored.whatsapp,
-    email: doc.email || '',
-    vesselOrCompany: doc.vesselOrCompany || '',
-    portCity: doc.portCity || '',
-    notes: doc.notes || '',
-    isEmergency: Boolean(doc.isEmergency),
-    isFeatured: Boolean(doc.isFeatured),
-    photoData: sanitizePhoto(doc.photoData),
-    updatedAt: doc.updatedAt
-  };
-}
-
-function sanitizeContactPayload(body = {}, options = {}) {
-  const { allowAdminFlags = true, preserveWing = null, keepWingIfProvided = true } = options;
-  const phones = normalizePhones(body);
-  const mirrored = mirrorPhoneFields(phones);
-  const base = {
-    name: String(body.name || '').trim().slice(0, 140),
-    rank: String(body.rank || body.role || '').trim().slice(0, 80),
-    cadetNo: String(body.cadetNo || '').trim().slice(0, 50),
-    phones: mirrored.phones,
-    phone: mirrored.phone,
-    whatsapp: mirrored.whatsapp,
-    email: String(body.email || '').trim().slice(0, 120),
-    vesselOrCompany: String(body.vesselOrCompany || '').trim().slice(0, 120),
-    portCity: String(body.portCity || '').trim().slice(0, 80),
-    notes: String(body.notes || '').trim().slice(0, 600),
-    photoData: sanitizePhoto(body.photoData)
-  };
-
-  if (preserveWing !== null) {
-    base.wing = preserveWing;
-  } else if (keepWingIfProvided && (body.wing !== undefined || body.category !== undefined)) {
-    base.wing = String(body.wing || body.category || '').trim().slice(0, 60);
-  }
-
-  if (allowAdminFlags) {
-    base.isEmergency = parseBool(body.isEmergency);
-    base.isFeatured = parseBool(body.isFeatured);
-  }
-  return base;
-}
+// ---------------------------------------------------------------------------
+// Middleware
+// ---------------------------------------------------------------------------
+app.use(express.json({ limit: '10mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
 
 function requireAdmin(req, res, next) {
-  const auth = req.headers.authorization || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!token) return res.status(401).json({ error: 'Please sign in again.' });
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) return res.status(401).json({ error: 'Authentication required' });
   try {
-    req.admin = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded.role !== 'admin') return res.status(403).json({ error: 'Forbidden' });
+    req.user = decoded;
     next();
   } catch {
-    res.status(401).json({ error: 'Session expired. Please sign in again.' });
+    return res.status(401).json({ error: 'Session expired. Please sign in again.' });
   }
 }
 
-async function logAudit(action, actor, summary) {
-  try {
-    await AuditLog.create({ action, actor: actor || ADMIN_USER, summary });
-  } catch {
-    // Non-fatal
-  }
-}
-
-let seedPromise = null;
-async function ensureSeeded() {
-  const count = await Contact.countDocuments();
-  if (count > 0) return;
-  const logCount = await AuditLog.countDocuments();
-  if (logCount > 0) return;
-  if (!seedPromise) {
-    seedPromise = Promise.all([Contact.countDocuments(), AuditLog.countDocuments()])
-      .then(([c, l]) => (c === 0 && l === 0 ? Contact.insertMany(SEED_CONTACTS) : null))
-      .finally(() => { seedPromise = null; });
-  }
-  await seedPromise;
-}
-
-function collectPhoneDigits(contact) {
-  const set = new Set();
-  normalizePhones(contact).forEach((p) => {
-    const d = onlyDigits(p.number);
-    if (d) set.add(d);
-  });
-  return set;
-}
-
-function serializeRequest(doc, targetMap) {
-  const targetDoc = doc.targetId ? targetMap.get(String(doc.targetId)) || null : null;
-  const phones = normalizePhones(doc.proposed || {});
-  const mirrored = mirrorPhoneFields(phones);
-  return {
-    id: String(doc._id),
-    type: doc.type,
-    status: doc.status,
-    targetId: doc.targetId ? String(doc.targetId) : null,
-    targetMissing: doc.type === 'edit' && !targetDoc,
-    current: targetDoc ? serializeContact(targetDoc) : null,
-    proposed: {
-      name: doc.proposed?.name || '',
-      rank: doc.proposed?.rank || '',
-      cadetNo: doc.proposed?.cadetNo || '',
-      phones: mirrored.phones,
-      phone: mirrored.phone,
-      whatsapp: mirrored.whatsapp,
-      email: doc.proposed?.email || '',
-      vesselOrCompany: doc.proposed?.vesselOrCompany || '',
-      portCity: doc.proposed?.portCity || '',
-      notes: doc.proposed?.notes || '',
-      photoData: sanitizePhoto(doc.proposed?.photoData)
-    },
-    submittedBy: doc.submittedBy || '',
-    submitterNote: doc.submitterNote || '',
-    createdAt: doc.createdAt
-  };
-}
-
-// --- Health & Auth ---
+// ---------------------------------------------------------------------------
+// Public Routes
+// ---------------------------------------------------------------------------
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, dbConnected: mongoose.connection.readyState === 1 });
+  res.json({ ok: true, dbReady: mongoose.connection.readyState === 1 });
 });
 
-app.post('/api/login', loginLimiter.check, (req, res) => {
-  const { username, password } = req.body || {};
-  if (String(username || '').trim() === ADMIN_USER && verifyPassword(password)) {
-    loginLimiter.reset(req);
-    const token = jwt.sign({ role: 'admin', username: ADMIN_USER }, JWT_SECRET, { expiresIn: '24h' });
-    return res.json({ token, username: ADMIN_USER });
+app.get('/api/meta/taxonomy', async (_req, res) => {
+  const docs = await Contact.find({}, { category: 1, department: 1, isEmergency: 1, emergency: 1, isFeatured: 1, featured: 1, featuredUntil: 1 }).lean();
+  const catCounts = Object.fromEntries(CATEGORIES.map((c) => [c.key, 0]));
+  const deptCounts = Object.fromEntries(DEPARTMENTS.map((d) => [d.key, 0]));
+  deptCounts[''] = 0;
+
+  let featuredCount = 0;
+  let emergencyCount = 0;
+  const now = Date.now();
+
+  for (const d of docs) {
+    const em = Boolean(d.isEmergency ?? d.emergency);
+    if (em) emergencyCount++;
+    const cat = d.category ? normalizeCatKey(d.category, em) : (em ? 'emergency' : 'other');
+    catCounts[cat] = (catCounts[cat] || 0) + 1;
+    const dept = d.department ? normalizeDeptKey(d.department) : '';
+    deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+    const feat = Boolean(d.isFeatured ?? d.featured);
+    const exp = d.featuredUntil && new Date(d.featuredUntil).getTime() <= now;
+    if (feat && !exp) featuredCount++;
   }
-  loginLimiter.hit(req);
-  res.status(401).json({ error: 'Incorrect username or password.' });
+
+  res.json({
+    categories: CATEGORIES,
+    departments: DEPARTMENTS,
+    counts: catCounts,
+    deptCounts,
+    total: docs.length,
+    featuredCount,
+    emergencyCount,
+  });
 });
 
-// --- Contacts ---
-app.get('/api/contacts', asyncHandler(async (_req, res) => {
-  await ensureSeeded();
-  const rows = await Contact.find().sort({ isEmergency: -1, name: 1 }).lean();
-  res.json(rows.map(serializeContact));
-}));
+app.get('/api/contacts', async (req, res) => {
+  const q = req.query || {};
+  const docs = await Contact.find({}).lean();
+  let list = docs.map(serializeContact);
 
-app.post('/api/contacts', requireAdmin, asyncHandler(async (req, res) => {
-  const data = sanitizeContactPayload(req.body, { allowAdminFlags: true });
-  if (!data.name) return res.status(400).json({ error: 'Name is required.' });
-  if (data.isFeatured) {
-    const featuredCount = await Contact.countDocuments({ isFeatured: true });
-    if (featuredCount >= MAX_FEATURED) {
-      return res.status(400).json({ error: `You can feature up to ${MAX_FEATURED} contacts at a time.` });
+  if (q.category && q.category !== 'all') {
+    if (q.category === 'emergency') {
+      list = list.filter((c) => c.category === 'emergency' || c.isEmergency);
+    } else {
+      list = list.filter((c) => c.category === q.category);
     }
   }
-  const doc = await Contact.create(data);
-  await logAudit('Added', req.admin.username, data.name);
-  res.status(201).json(serializeContact(doc));
-}));
+  if (q.department && q.department !== 'all') {
+    if (q.department === 'unassigned') {
+      list = list.filter((c) => !c.department);
+    } else {
+      list = list.filter((c) => c.department === q.department);
+    }
+  }
+  if (q.featured === 'true') {
+    list = list.filter((c) => c.isCurrentlyFeatured);
+  }
+  if (q.emergency === 'true') {
+    list = list.filter((c) => c.isEmergency || c.category === 'emergency');
+  }
+  if (q.hasPhoto === 'true') {
+    list = list.filter((c) => Boolean(c.photo));
+  }
+  if (q.search && String(q.search).trim()) {
+    const tokens = String(q.search).trim().toLowerCase().split(/\s+/).filter(Boolean);
+    list = list.filter((c) => {
+      const hay = [
+        c.name, c.rank, c.cadetNo, c.wing, c.email, c.whatsapp,
+        c.company, c.portCity, c.notes, c.featuredLabel,
+        c.category, c.department, c.departmentOther,
+        ...(c.tags || []),
+        ...(c.phones || []).map((p) => p.number),
+      ].join(' ').toLowerCase();
+      return tokens.every((t) => hay.includes(t));
+    });
+  }
 
-app.put('/api/contacts/:id', requireAdmin, asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid contact.' });
-  const existing = await Contact.findById(req.params.id).lean();
-  if (!existing) return res.status(404).json({ error: 'Contact not found.' });
-
-  const data = sanitizeContactPayload(req.body, {
-    allowAdminFlags: true,
-    preserveWing: req.body.wing !== undefined ? String(req.body.wing || '').trim().slice(0, 60) : (existing.wing || '')
+  const sort = String(q.sort || 'featured_name');
+  const deptRank = (key) => {
+    const i = DEPARTMENTS.findIndex((d) => d.key === key);
+    return i === -1 ? 99 : i;
+  };
+  list.sort((a, b) => {
+    if (sort === 'name_asc') return a.name.localeCompare(b.name);
+    if (sort === 'name_desc') return b.name.localeCompare(a.name);
+    if (sort === 'cadet_asc') {
+      if (!a.cadetNo && !b.cadetNo) return a.name.localeCompare(b.name);
+      if (!a.cadetNo) return 1;
+      if (!b.cadetNo) return -1;
+      return a.cadetNo.localeCompare(b.cadetNo, undefined, { numeric: true });
+    }
+    if (sort === 'department') {
+      const d = deptRank(a.department) - deptRank(b.department);
+      return d !== 0 ? d : a.name.localeCompare(b.name);
+    }
+    if (sort === 'recent') {
+      return new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
+    }
+    // Default: featured_name
+    if (a.isCurrentlyFeatured !== b.isCurrentlyFeatured) return a.isCurrentlyFeatured ? -1 : 1;
+    if (a.isCurrentlyFeatured && b.isCurrentlyFeatured && a.featuredOrder !== b.featuredOrder) {
+      return a.featuredOrder - b.featuredOrder;
+    }
+    return a.name.localeCompare(b.name);
   });
-  if (!data.name) return res.status(400).json({ error: 'Name is required.' });
 
-  if (data.isFeatured && !existing.isFeatured) {
-    const featuredCount = await Contact.countDocuments({ isFeatured: true });
-    if (featuredCount >= MAX_FEATURED) {
-      return res.status(400).json({ error: `You can feature up to ${MAX_FEATURED} contacts at a time.` });
-    }
-  }
+  res.json({ contacts: list, total: list.length });
+});
 
-  const doc = await Contact.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true }).lean();
-  await logAudit('Updated', req.admin.username, data.name);
+app.get('/api/contacts/:id', async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid contact ID' });
+  const doc = await Contact.findById(req.params.id).lean();
+  if (!doc) return res.status(404).json({ error: 'Contact not found' });
   res.json(serializeContact(doc));
-}));
+});
 
-// Quick toggle single featured flag
-app.patch('/api/contacts/:id/featured', requireAdmin, asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid contact.' });
-  const existing = await Contact.findById(req.params.id).lean();
-  if (!existing) return res.status(404).json({ error: 'Contact not found.' });
-
-  const nextVal = req.body.isFeatured !== undefined ? parseBool(req.body.isFeatured) : !existing.isFeatured;
-  if (nextVal && !existing.isFeatured) {
-    const count = await Contact.countDocuments({ isFeatured: true });
-    if (count >= MAX_FEATURED) {
-      return res.status(400).json({ error: `You can feature up to ${MAX_FEATURED} contacts. Unfeature one first.` });
-    }
+// Public suggestion / change request
+app.post('/api/change-requests', async (req, res) => {
+  const { type, targetId, payload, submittedBy, message } = req.body || {};
+  if (type !== 'create' && type !== 'update') {
+    return res.status(400).json({ error: 'Invalid request type' });
   }
-  const doc = await Contact.findByIdAndUpdate(req.params.id, { isFeatured: nextVal }, { new: true }).lean();
-  await logAudit(nextVal ? 'Featured' : 'Unfeatured', req.admin.username, doc.name);
-  res.json(serializeContact(doc));
-}));
-
-// Bulk update featured contacts (Manage Featured checklist)
-app.post('/api/contacts/featured', requireAdmin, asyncHandler(async (req, res) => {
-  const { ids = [] } = req.body || {};
-  if (!Array.isArray(ids)) return res.status(400).json({ error: 'Invalid selection.' });
-  const validIds = [...new Set(ids.filter((id) => mongoose.isValidObjectId(id)))];
-  if (validIds.length > MAX_FEATURED) {
-    return res.status(400).json({ error: `Please select ${MAX_FEATURED} contacts or fewer.` });
-  }
-  await Contact.updateMany({}, { $set: { isFeatured: false } });
-  if (validIds.length > 0) {
-    await Contact.updateMany({ _id: { $in: validIds } }, { $set: { isFeatured: true } });
-  }
-  await logAudit('Featured', req.admin.username, `Updated featured list (${validIds.length})`);
-  res.json({ ok: true, count: validIds.length });
-}));
-
-app.delete('/api/contacts/:id', requireAdmin, asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid contact.' });
-  const removed = await Contact.findByIdAndDelete(req.params.id).lean();
-  if (removed) {
-    await ChangeRequest.deleteMany({ targetId: removed._id, status: 'pending' });
-    await logAudit('Deleted', req.admin.username, removed.name);
-  }
-  res.json({ ok: true });
-}));
-
-// --- Public User Submissions (Require Admin Approval) ---
-app.post('/api/requests', submitLimiter.check, asyncHandler(async (req, res) => {
-  const { type = 'add', targetId = null, proposed = {}, submittedBy = '', submitterNote = '' } = req.body || {};
-  if (type !== 'add' && type !== 'edit') {
-    return res.status(400).json({ error: 'Invalid request type.' });
+  let targetName = '';
+  if (type === 'update') {
+    if (!isValidId(targetId)) return res.status(400).json({ error: 'Invalid contact ID' });
+    const existing = await Contact.findById(targetId).lean();
+    if (!existing) return res.status(404).json({ error: 'Target contact not found' });
+    targetName = existing.name || '';
   }
 
-  let target = null;
-  if (type === 'edit') {
-    if (!targetId || !mongoose.isValidObjectId(targetId)) {
-      return res.status(400).json({ error: 'Invalid contact selected.' });
-    }
-    target = await Contact.findById(targetId).lean();
-    if (!target) return res.status(404).json({ error: 'Contact no longer exists.' });
-  }
+  const clean = buildContactPayload(payload || {}, { allowFeatured: false });
+  if (!clean.name) return res.status(400).json({ error: 'Name is required' });
 
-  const cleanProposed = sanitizeContactPayload(proposed, {
-    allowAdminFlags: false,
-    keepWingIfProvided: false
-  });
-  if (!cleanProposed.name) {
-    return res.status(400).json({ error: 'Please enter a name.' });
-  }
-
-  submitLimiter.hit(req);
-  await ChangeRequest.create({
+  const reqDoc = await ChangeRequest.create({
     type,
+    targetId: type === 'update' ? targetId : '',
+    targetName,
+    payload: clean,
+    submittedBy: String(submittedBy || 'Anonymous').trim().slice(0, 80) || 'Anonymous',
+    message: String(message || '').trim().slice(0, 400),
     status: 'pending',
-    targetId: target ? target._id : null,
-    proposed: cleanProposed,
-    submittedBy: String(submittedBy || '').trim().slice(0, 80),
-    submitterNote: String(submitterNote || '').trim().slice(0, 300)
   });
 
-  res.status(201).json({ ok: true, message: 'Sent for admin approval.' });
-}));
+  res.status(201).json({ id: String(reqDoc._id), status: reqDoc.status });
+});
 
-// --- Admin Approval Queue ---
-app.get('/api/requests/count', requireAdmin, asyncHandler(async (_req, res) => {
-  const count = await ChangeRequest.countDocuments({ status: 'pending' });
-  res.json({ count });
-}));
+// ---------------------------------------------------------------------------
+// Auth Routes
+// ---------------------------------------------------------------------------
+app.post('/api/auth/login', (req, res) => {
+  if (!ADMIN_USER || !ADMIN_PASS) {
+    return res.status(503).json({ error: 'Admin credentials are not configured on the server.' });
+  }
+  const { username, password } = req.body || {};
+  const okUser = timingSafeEqualStr(username, ADMIN_USER);
+  const okPass = timingSafeEqualStr(password, ADMIN_PASS);
+  if (!okUser || !okPass) {
+    return res.status(401).json({ error: 'Invalid username or password' });
+  }
+  const token = jwt.sign({ username: ADMIN_USER, role: 'admin' }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, user: { username: ADMIN_USER, role: 'admin' } });
+});
 
-app.get('/api/requests', requireAdmin, asyncHandler(async (_req, res) => {
-  const pending = await ChangeRequest.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(100).lean();
-  const targetIds = pending.map((r) => r.targetId).filter(Boolean);
-  const targets = targetIds.length ? await Contact.find({ _id: { $in: targetIds } }).lean() : [];
-  const targetMap = new Map(targets.map((t) => [String(t._id), t]));
-  res.json(pending.map((r) => serializeRequest(r, targetMap)));
-}));
+app.get('/api/auth/me', requireAdmin, (req, res) => {
+  res.json({ user: { username: req.user.username, role: req.user.role } });
+});
 
-app.post('/api/requests/:id/approve', requireAdmin, asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid request.' });
-  const reqDoc = await ChangeRequest.findById(req.params.id);
-  if (!reqDoc || reqDoc.status !== 'pending') {
-    return res.status(404).json({ error: 'This request was already handled.' });
+// ---------------------------------------------------------------------------
+// Admin Contact Routes
+// ---------------------------------------------------------------------------
+app.post('/api/contacts', requireAdmin, async (req, res) => {
+  const payload = buildContactPayload(req.body || {}, { allowFeatured: true });
+  if (!payload.name) return res.status(400).json({ error: 'Name is required' });
+
+  const created = await Contact.create(payload);
+  await logAudit('CREATE_CONTACT', req.user.username, `Added "${created.name}"`, created._id);
+  res.status(201).json(serializeContact(created));
+});
+
+app.put('/api/contacts/:id', requireAdmin, async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid contact ID' });
+  const payload = buildContactPayload(req.body || {}, { allowFeatured: true });
+  if (!payload.name) return res.status(400).json({ error: 'Name is required' });
+
+  const updated = await Contact.findByIdAndUpdate(
+    req.params.id,
+    { $set: payload },
+    { returnDocument: 'after' }
+  );
+  if (!updated) return res.status(404).json({ error: 'Contact not found' });
+
+  await logAudit('UPDATE_CONTACT', req.user.username, `Updated "${updated.name}"`, updated._id);
+  res.json(serializeContact(updated));
+});
+
+app.patch('/api/contacts/:id/featured', requireAdmin, async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid contact ID' });
+  const body = req.body || {};
+  const $set = {};
+
+  if (typeof body.isFeatured === 'boolean') {
+    $set.isFeatured = body.isFeatured;
+    $set.featured = body.isFeatured; // keep legacy key aligned
+  }
+  if (body.featuredOrder !== undefined) {
+    const ord = Number(body.featuredOrder);
+    if (Number.isFinite(ord)) $set.featuredOrder = Math.max(0, Math.min(9999, Math.floor(ord)));
+  }
+  if (typeof body.featuredLabel === 'string') {
+    $set.featuredLabel = body.featuredLabel.trim().slice(0, 36);
+  }
+  if (body.featuredUntil !== undefined) {
+    $set.featuredUntil = parseDateOrNull(body.featuredUntil);
   }
 
-  const sourcePayload = req.body && req.body.override ? req.body.override : reqDoc.proposed;
+  if (!Object.keys($set).length) return res.status(400).json({ error: 'No featured fields provided' });
 
-  if (reqDoc.type === 'add') {
-    const data = sanitizeContactPayload(sourcePayload, {
-      allowAdminFlags: Boolean(req.body && req.body.override),
-      preserveWing: ''
-    });
-    if (!data.name) return res.status(400).json({ error: 'Name is required.' });
-    if (data.isFeatured) {
-      const count = await Contact.countDocuments({ isFeatured: true });
-      if (count >= MAX_FEATURED) data.isFeatured = false;
+  const updated = await Contact.findByIdAndUpdate(
+    req.params.id,
+    { $set },
+    { returnDocument: 'after' }
+  );
+  if (!updated) return res.status(404).json({ error: 'Contact not found' });
+
+  await logAudit(
+    'UPDATE_FEATURED',
+    req.user.username,
+    `Featured update on "${updated.name}" (pinned=${Boolean(updated.isFeatured)}, order=${updated.featuredOrder}${updated.featuredLabel ? `, label="${updated.featuredLabel}"` : ''})`,
+    updated._id
+  );
+  res.json(serializeContact(updated));
+});
+
+app.delete('/api/contacts/:id', requireAdmin, async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid contact ID' });
+  const deleted = await Contact.findByIdAndDelete(req.params.id);
+  if (!deleted) return res.status(404).json({ error: 'Contact not found' });
+
+  await logAudit('DELETE_CONTACT', req.user.username, `Deleted "${deleted.name}"`, deleted._id);
+  res.json({ ok: true, id: req.params.id });
+});
+
+app.post('/api/contacts/bulk-classify', requireAdmin, async (req, res) => {
+  const { ids = [], category, department, departmentOther } = req.body || {};
+  const validIds = Array.isArray(ids) ? ids.filter(isValidId) : [];
+  if (!validIds.length) return res.status(400).json({ error: 'No valid contacts selected' });
+
+  const $set = {};
+  if (category !== undefined && category !== '' && VALID_CAT_KEYS.has(category)) {
+    $set.category = category;
+  }
+  if (department !== undefined && department !== '__keep__') {
+    $set.department = department ? normalizeDeptKey(department) : '';
+    $set.departmentOther = $set.department === 'other' ? String(departmentOther || '').trim().slice(0, 60) : '';
+  }
+  if (!Object.keys($set).length) return res.status(400).json({ error: 'Choose a category or department to apply' });
+
+  const result = await Contact.updateMany({ _id: { $in: validIds } }, { $set });
+  await logAudit(
+    'BULK_CLASSIFY',
+    req.user.username,
+    `Classified ${result.modifiedCount} contact(s): ${JSON.stringify($set)}`,
+    '',
+    { idsCount: validIds.length, update: $set }
+  );
+  res.json({ ok: true, modifiedCount: result.modifiedCount });
+});
+
+// Unified Dry-Run & Commit Import for .vcf parsed arrays and .json backups
+app.post('/api/contacts/import', requireAdmin, async (req, res) => {
+  const {
+    contacts = [],
+    source = 'vcf',
+    dryRun = true,
+    conflictMode = 'skip', // 'skip' | 'merge' | 'create'
+    defaultCategory = 'other',
+    defaultDepartment = '',
+    defaultDepartmentOther = '',
+    defaultTags = [],
+  } = req.body || {};
+
+  if (!Array.isArray(contacts) || !contacts.length) {
+    return res.status(400).json({ error: 'No contacts found to import' });
+  }
+  if (contacts.length > 2000) {
+    return res.status(400).json({ error: 'Maximum 2,000 contacts per import batch' });
+  }
+
+  const existingDocs = await Contact.find({}).lean();
+  const byPhone = new Map();
+  const byEmail = new Map();
+  const byName = new Map();
+
+  for (const doc of existingDocs) {
+    const phones = cleanPhones(doc.phones, doc.phone);
+    for (const p of phones) {
+      const k = normalizePhoneKey(p.number);
+      if (k && !byPhone.has(k)) byPhone.set(k, doc);
     }
-    const created = await Contact.create(data);
-    reqDoc.status = 'approved';
-    reqDoc.reviewedBy = req.admin.username;
-    reqDoc.reviewedAt = new Date();
-    await reqDoc.save();
-    await logAudit('Approved', req.admin.username, `Added ${created.name}`);
-    return res.json({ ok: true, contact: serializeContact(created) });
-  }
-
-  const target = reqDoc.targetId ? await Contact.findById(reqDoc.targetId).lean() : null;
-  if (!target) {
-    return res.status(409).json({ error: 'Original contact was deleted. Please reject this request or add it manually.' });
-  }
-
-  const hasOverride = Boolean(req.body && req.body.override);
-  const data = sanitizeContactPayload(sourcePayload, {
-    allowAdminFlags: hasOverride,
-    preserveWing: target.wing || ''
-  });
-  if (!hasOverride) {
-    data.isEmergency = Boolean(target.isEmergency);
-    data.isFeatured = Boolean(target.isFeatured);
-  } else if (data.isFeatured && !target.isFeatured) {
-    const count = await Contact.countDocuments({ isFeatured: true });
-    if (count >= MAX_FEATURED) data.isFeatured = false;
-  }
-  if (!data.name) return res.status(400).json({ error: 'Name is required.' });
-
-  const updated = await Contact.findByIdAndUpdate(target._id, data, { new: true, runValidators: true }).lean();
-  reqDoc.status = 'approved';
-  reqDoc.reviewedBy = req.admin.username;
-  reqDoc.reviewedAt = new Date();
-  await reqDoc.save();
-  await logAudit('Approved', req.admin.username, `Updated ${updated.name}`);
-  res.json({ ok: true, contact: serializeContact(updated) });
-}));
-
-app.post('/api/requests/:id/reject', requireAdmin, asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid request.' });
-  const reqDoc = await ChangeRequest.findById(req.params.id);
-  if (!reqDoc || reqDoc.status !== 'pending') {
-    return res.status(404).json({ error: 'This request was already handled.' });
-  }
-  reqDoc.status = 'rejected';
-  reqDoc.reviewedBy = req.admin.username;
-  reqDoc.reviewedAt = new Date();
-  await reqDoc.save();
-  await logAudit('Rejected', req.admin.username, `${reqDoc.type === 'add' ? 'New contact' : 'Edit'} for ${reqDoc.proposed?.name || 'Unknown'}`);
-  res.json({ ok: true });
-}));
-
-// --- Import ---
-app.post('/api/contacts/import', requireAdmin, asyncHandler(async (req, res) => {
-  const { mode = 'merge', skipDuplicates = true, contacts = [] } = req.body || {};
-  if (!Array.isArray(contacts)) return res.status(400).json({ error: 'Could not read contact list.' });
-
-  let cleaned = contacts
-    .slice(0, 2000)
-    .map((c) => sanitizeContactPayload(c, { allowAdminFlags: true }))
-    .filter((c) => c.name);
-  let skipped = 0;
-
-  // Enforce max featured cap cleanly during import
-  let featuredUsed = mode === 'replace' ? 0 : await Contact.countDocuments({ isFeatured: true });
-  cleaned.forEach((c) => {
-    if (c.isFeatured) {
-      if (featuredUsed < MAX_FEATURED) featuredUsed += 1;
-      else c.isFeatured = false;
+    if (doc.email) {
+      const ek = String(doc.email).trim().toLowerCase();
+      if (ek && !byEmail.has(ek)) byEmail.set(ek, doc);
     }
-  });
+    if (doc.name) {
+      const nk = String(doc.name).trim().toLowerCase();
+      if (nk && !byName.has(nk)) byName.set(nk, doc);
+    }
+  }
 
-  if (mode === 'replace') {
-    await Contact.deleteMany({});
-  } else if (skipDuplicates && cleaned.length > 0) {
-    const existing = await Contact.find({}, 'phones phone whatsapp email').lean();
-    const phones = new Set();
-    const emails = new Set();
-    existing.forEach((e) => {
-      collectPhoneDigits(e).forEach((d) => phones.add(d));
-      const em = (e.email || '').toLowerCase();
-      if (em) emails.add(em);
+  const safeDefaultCat = VALID_CAT_KEYS.has(defaultCategory) ? defaultCategory : 'other';
+  const safeDefaultDept = defaultDepartment ? normalizeDeptKey(defaultDepartment) : '';
+  const extraTags = cleanTags(defaultTags);
+  const mode = ['skip', 'merge', 'create'].includes(conflictMode) ? conflictMode : 'skip';
+
+  const plan = { create: [], merge: [], skip: [], invalid: [] };
+
+  for (let i = 0; i < contacts.length; i++) {
+    const raw = contacts[i];
+    if (!raw || typeof raw !== 'object') {
+      plan.invalid.push({ index: i + 1, reason: 'Invalid entry' });
+      continue;
+    }
+    const clean = buildContactPayload(raw, {
+      allowFeatured: source === 'json',
+      fallbackCat: safeDefaultCat,
+      fallbackDept: safeDefaultDept,
     });
+    if (!clean.name) {
+      plan.invalid.push({ index: i + 1, reason: 'Missing name' });
+      continue;
+    }
+    if (safeDefaultDept === 'other' && !clean.departmentOther && defaultDepartmentOther) {
+      clean.departmentOther = String(defaultDepartmentOther).trim().slice(0, 60);
+    }
+    if (extraTags.length) {
+      clean.tags = cleanTags([...clean.tags, ...extraTags]);
+    }
+    if (source === 'vcf' && raw.category === undefined) {
+      clean.category = clean.isEmergency ? 'emergency' : safeDefaultCat;
+    }
+    if (source === 'vcf' && !clean.department && safeDefaultDept) {
+      clean.department = safeDefaultDept;
+    }
 
-    const unique = [];
-    for (const c of cleaned) {
-      const cDigits = [...collectPhoneDigits(c)];
-      const em = c.email.toLowerCase();
-      const dupPhone = cDigits.some((d) => phones.has(d));
-      const dupEmail = Boolean(em && emails.has(em));
-      if (dupPhone || dupEmail) {
-        skipped += 1;
-      } else {
-        cDigits.forEach((d) => phones.add(d));
-        if (em) emails.add(em);
-        unique.push(c);
+    // Match against existing records
+    let match = null;
+    for (const p of clean.phones) {
+      const k = normalizePhoneKey(p.number);
+      if (k && byPhone.has(k)) { match = byPhone.get(k); break; }
+    }
+    if (!match && clean.email) {
+      match = byEmail.get(clean.email.toLowerCase()) || null;
+    }
+    if (!match && !clean.phones.length && !clean.email) {
+      match = byName.get(clean.name.toLowerCase()) || null;
+    }
+
+    if (match && mode === 'skip') {
+      plan.skip.push({ name: clean.name, matchedName: match.name });
+    } else if (match && mode === 'merge') {
+      plan.merge.push({ targetId: match._id, targetName: match.name, incoming: clean });
+    } else {
+      plan.create.push(clean);
+      // Track within same batch to prevent self-duplication if skipping/merging
+      for (const p of clean.phones) {
+        const k = normalizePhoneKey(p.number);
+        if (k && !byPhone.has(k)) byPhone.set(k, { _id: null, name: clean.name });
       }
     }
-    cleaned = unique;
   }
 
-  if (cleaned.length > 0) {
-    await Contact.insertMany(cleaned);
+  if (dryRun) {
+    return res.json({
+      dryRun: true,
+      summary: {
+        toCreate: plan.create.length,
+        toMerge: plan.merge.length,
+        toSkip: plan.skip.length,
+        invalid: plan.invalid.length,
+      },
+      preview: {
+        create: plan.create.slice(0, 20).map((c) => ({
+          name: c.name,
+          phoneCount: c.phones.length,
+          category: c.category,
+          department: c.department,
+        })),
+        merge: plan.merge.slice(0, 20).map((m) => ({
+          name: m.incoming.name,
+          matchedName: m.targetName,
+        })),
+        skip: plan.skip.slice(0, 20),
+        invalid: plan.invalid.slice(0, 20),
+      },
+    });
   }
-  const verb = mode === 'replace' ? 'Replaced directory with' : 'Added';
-  await logAudit('Imported', req.admin.username, `${verb} ${cleaned.length} contacts${skipped ? ` (${skipped} skipped)` : ''}`);
-  res.json({ imported: cleaned.length, skipped, mode });
-}));
 
-app.get('/api/audit-logs', requireAdmin, asyncHandler(async (_req, res) => {
-  const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(80).lean();
-  res.json(logs);
-}));
+  // Commit creates
+  let createdCount = 0;
+  if (plan.create.length) {
+    const inserted = await Contact.insertMany(plan.create, { ordered: false });
+    createdCount = inserted.length;
+  }
 
-app.use('/api', (_req, res) => {
-  res.status(404).json({ error: 'Not found' });
+  // Commit merges
+  let mergedCount = 0;
+  for (const item of plan.merge) {
+    if (!item.targetId) continue;
+    const doc = await Contact.findById(item.targetId);
+    if (!doc) continue;
+
+    const mergedPhones = cleanPhones(doc.phones, doc.phone);
+    const seen = new Set(mergedPhones.map((p) => normalizePhoneKey(p.number) || p.number.toLowerCase()));
+    for (const p of item.incoming.phones) {
+      const k = normalizePhoneKey(p.number) || p.number.toLowerCase();
+      if (!seen.has(k)) {
+        mergedPhones.push(p);
+        seen.add(k);
+      }
+    }
+    doc.phones = mergedPhones;
+
+    if (!doc.wing && item.incoming.wing) doc.wing = item.incoming.wing;
+    if (!doc.rank && item.incoming.rank) doc.rank = item.incoming.rank;
+    if (!doc.cadetNo && item.incoming.cadetNo) doc.cadetNo = item.incoming.cadetNo;
+    if (!doc.whatsapp && item.incoming.whatsapp) doc.whatsapp = item.incoming.whatsapp;
+    if (!doc.email && item.incoming.email) doc.email = item.incoming.email;
+    if (!doc.company && item.incoming.company) doc.company = item.incoming.company;
+    if (!doc.portCity && item.incoming.portCity) doc.portCity = item.incoming.portCity;
+    if (!doc.photo && !doc.photoUrl && item.incoming.photo) doc.photo = item.incoming.photo;
+    if (!doc.department && item.incoming.department) {
+      doc.department = item.incoming.department;
+      doc.departmentOther = item.incoming.departmentOther;
+    }
+    if ((!doc.category || doc.category === 'other') && item.incoming.category !== 'other') {
+      doc.category = item.incoming.category;
+    }
+    if (item.incoming.tags?.length) {
+      doc.tags = cleanTags([...(doc.tags || []), ...item.incoming.tags]);
+    }
+    if (item.incoming.notes && !String(doc.notes || '').includes(item.incoming.notes)) {
+      doc.notes = [doc.notes, item.incoming.notes].filter(Boolean).join('\n').slice(0, 1500);
+    }
+    await doc.save();
+    mergedCount++;
+  }
+
+  await logAudit(
+    source === 'json' ? 'IMPORT_JSON' : 'IMPORT_VCF',
+    req.user.username,
+    `Imported (${source.toUpperCase()}): ${createdCount} created, ${mergedCount} merged, ${plan.skip.length} skipped, ${plan.invalid.length} invalid`
+  );
+
+  res.json({
+    dryRun: false,
+    summary: {
+      created: createdCount,
+      merged: mergedCount,
+      skipped: plan.skip.length,
+      invalid: plan.invalid.length,
+    },
+  });
 });
 
+// ---------------------------------------------------------------------------
+// Admin Change Requests & Audit Logs
+// ---------------------------------------------------------------------------
+app.get('/api/change-requests', requireAdmin, async (req, res) => {
+  const status = String((req.query && req.query.status) || 'all');
+  const filter = ['pending', 'approved', 'rejected'].includes(status) ? { status } : {};
+  const list = await ChangeRequest.find(filter).sort({ createdAt: -1 }).limit(150).lean();
+  res.json({
+    requests: list.map((r) => ({ ...r, id: String(r._id) })),
+    pendingCount: await ChangeRequest.countDocuments({ status: 'pending' }),
+  });
+});
+
+app.post('/api/change-requests/:id/approve', requireAdmin, async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid request ID' });
+  const reqDoc = await ChangeRequest.findById(req.params.id);
+  if (!reqDoc) return res.status(404).json({ error: 'Request not found' });
+  if (reqDoc.status !== 'pending') return res.status(400).json({ error: 'Request already reviewed' });
+
+  const clean = buildContactPayload(reqDoc.payload || {}, { allowFeatured: false });
+  if (!clean.name) return res.status(400).json({ error: 'Suggested contact name is empty' });
+
+  let saved = null;
+  if (reqDoc.type === 'update' && isValidId(reqDoc.targetId)) {
+    saved = await Contact.findByIdAndUpdate(
+      reqDoc.targetId,
+      { $set: clean },
+      { returnDocument: 'after' }
+    );
+    if (!saved) return res.status(404).json({ error: 'Original contact no longer exists' });
+  } else {
+    saved = await Contact.create(clean);
+  }
+
+  reqDoc.status = 'approved';
+  reqDoc.reviewedBy = req.user.username;
+  reqDoc.reviewedAt = new Date();
+  await reqDoc.save();
+
+  await logAudit(
+    'APPROVE_REQUEST',
+    req.user.username,
+    `Approved ${reqDoc.type} suggestion for "${saved.name}" (from ${reqDoc.submittedBy})`,
+    saved._id
+  );
+  res.json({ ok: true, contact: serializeContact(saved) });
+});
+
+app.post('/api/change-requests/:id/reject', requireAdmin, async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid request ID' });
+  const reqDoc = await ChangeRequest.findById(req.params.id);
+  if (!reqDoc) return res.status(404).json({ error: 'Request not found' });
+  if (reqDoc.status !== 'pending') return res.status(400).json({ error: 'Request already reviewed' });
+
+  reqDoc.status = 'rejected';
+  reqDoc.reviewedBy = req.user.username;
+  reqDoc.reviewedAt = new Date();
+  await reqDoc.save();
+
+  await logAudit(
+    'REJECT_REQUEST',
+    req.user.username,
+    `Rejected ${reqDoc.type} suggestion for "${reqDoc.payload?.name || reqDoc.targetName}"`,
+    reqDoc.targetId
+  );
+  res.json({ ok: true });
+});
+
+app.get('/api/audit-logs', requireAdmin, async (_req, res) => {
+  const logs = await AuditLog.find({}).sort({ createdAt: -1 }).limit(150).lean();
+  res.json({ logs: logs.map((l) => ({ ...l, id: String(l._id) })) });
+});
+
+// Express 5 safe SPA fallback (no unnamed '*' wildcard)
 app.use((req, res) => {
-  if (req.method === 'GET') {
-    return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Endpoint not found' });
   }
-  res.status(404).end();
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.use((err, _req, res, _next) => {
-  console.error('Request error:', err.message);
-  if (err.type === 'entity.too.large') {
-    return res.status(413).json({ error: 'The uploaded file or photo is too large.' });
+// Global error handler
+app.use((err, req, res, _next) => {
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Upload payload is too large (max 10 MB).' });
   }
-  res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  console.error('Server error:', err);
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 
+// ---------------------------------------------------------------------------
+// Start Server
+// ---------------------------------------------------------------------------
 async function start() {
-  if (!process.env.MONGODB_URI) {
-    console.error('Missing MONGODB_URI environment variable.');
+  if (!MONGODB_URI) {
+    console.error('MONGODB_URI is required. Set it in .env or Render Environment Variables.');
     process.exit(1);
   }
-  await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 12000 });
-  const port = process.env.PORT || 3000;
-  app.listen(port, () => console.log(`BMAR Directory listening on port ${port}`));
+  await mongoose.connect(MONGODB_URI);
+  console.log('Connected to data store');
+  app.listen(PORT, () => {
+    console.log(`BMARContact listening on http://localhost:${PORT}`);
+  });
 }
 
 start().catch((err) => {
-  console.error('Startup failed:', err.message);
+  console.error('Failed to start server:', err);
   process.exit(1);
 });
